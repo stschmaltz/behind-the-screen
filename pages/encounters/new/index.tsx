@@ -85,9 +85,9 @@ const NewEncounterPage: NextPage = () => {
 
     const campaignToSet = queryCampaignId ?? activeCampaignId;
     if (campaignToSet) {
+      const shownCampaignId = appliedCampaignId.current ?? activeCampaignId;
       const hasCampaignChanged =
-        !!appliedCampaignId.current &&
-        appliedCampaignId.current !== campaignToSet;
+        !!shownCampaignId && shownCampaignId !== campaignToSet;
       appliedCampaignId.current = campaignToSet;
       setCampaignId(campaignToSet);
       if (hasCampaignChanged) setAdventureId(undefined);
