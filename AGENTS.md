@@ -79,7 +79,7 @@ Touch these in order, or the change will silently not work:
 - ESLint errors on `any` and on unused variables (prefix intentionally unused ones with `_`), and warns on `console` and on a missing blank line before `return`.
 - Log through `logger` from `lib/logger.ts`.
 - Style with DaisyUI component classes (`btn`, `card`, `modal`) and Tailwind utilities. Check `components/ui/` before writing a new primitive.
-- There are two themes, light and dark, defined in `styles/themes.js`; the picker adds System, which follows the device. Colour only with theme tokens (`text-base-content`, `bg-primary`, `text-error`), never Tailwind palette colours such as `text-gray-500`, and use `text-base-content/70` for muted text. `lib/__tests__/theme-contrast.test.ts` fails if a palette change drops a text pairing below WCAG 4.5:1.
+- Themes are palettes in `styles/themes.js`: Light and Dark, plus fantasy themes (Parchment, Glade, Tavern, Dungeon, Dragonfire). The picker adds System, which follows the device. Colour only with theme tokens (`text-base-content`, `bg-primary`, `text-error`), never Tailwind palette colours such as `text-gray-500`, and use `text-base-content/70` for muted text. To add a theme, add its palette and an entry in `lib/themes.ts`; `lib/__tests__/theme-contrast.test.ts` then checks it and fails if any text pairing drops below WCAG 4.5:1.
 - Update state immutably. Put complex state transitions in a hook or in `lib/`, where they can be unit tested, and keep components thin.
 - Hook file names are mixed (`use-thing.ts`, `use-thing.hook.ts`, `useThing.ts`, and data hooks named `get-thing.ts`). Use `use-thing.ts` for new files and do not rename existing ones as a side effect.
 - Tests live in `__tests__/` beside the code they cover.
