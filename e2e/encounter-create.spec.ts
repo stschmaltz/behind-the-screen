@@ -21,6 +21,15 @@ const fillEncounter = async (page: Page, name: string) => {
 const adventureSelect = (page: Page) =>
   page.locator('select').filter({ has: page.locator('option[value="all"]') });
 
+const pushRoute = (page: Page, url: string) =>
+  page.evaluate((target) => {
+    const { next } = window as unknown as {
+      next: { router: { push: (url: string) => Promise<boolean> } };
+    };
+
+    return next.router.push(target);
+  }, url);
+
 test.describe('creating an encounter', () => {
   test('saving creates the adventure typed into a campaign that has none', async ({
     page,
@@ -126,5 +135,64 @@ test.describe('creating an encounter', () => {
 
     await expect(page).toHaveURL(/\/encounters\/new\/?\?/);
     await expect(adventureSelect(page)).toHaveValue(olderAdventureId);
+  });
+
+  test('changing campaign in the address drops the previous campaign’s adventure', async ({
+    page,
+    api,
+    seed,
+  }) => {
+    const stamp = Date.now().toString(16);
+    const otherCampaignId = await api.createCampaign(`E2E Other ${stamp}`);
+    const otherAdventureId = await api.createAdventure(
+      otherCampaignId,
+      `Other ${stamp}`,
+    );
+    const encounterName = `E2E switched campaign ${stamp}`;
+
+    await page.goto(`/encounters/new/?campaignId=${otherCampaignId}`);
+    await expect(adventureSelect(page)).toHaveValue(otherAdventureId);
+
+    await pushRoute(page, `/encounters/new/?campaignId=${seed.campaignId}`);
+    await expect(adventureSelect(page)).toHaveValue(seed.adventureId);
+
+    await fillEncounter(page, encounterName);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/encounters\/?\?.*newEncounterCreated/);
+    const saved = (await api.owned()).allEncounters.find(
+      (encounter) => encounter.name === encounterName,
+    );
+    expect(saved?.adventureId).toBe(seed.adventureId);
+  });
+
+  test('New Encounter for another campaign ignores the active campaign’s cached adventure', async ({
+    page,
+    api,
+    seed,
+  }) => {
+    const stamp = Date.now().toString(16);
+    const activeCampaignId = await api.createCampaign(`E2E Active ${stamp}`);
+    const activeAdventureId = await api.createAdventure(
+      activeCampaignId,
+      `Active ${stamp}`,
+    );
+    const encounterName = `E2E makes campaign active ${stamp}`;
+
+    await page.goto(`/encounters/new/?campaignId=${activeCampaignId}`);
+    await expect(adventureSelect(page)).toHaveValue(activeAdventureId);
+    await fillEncounter(page, encounterName);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/encounters\/?\?.*newEncounterCreated/);
+    await expect(page.getByText(encounterName, { exact: true })).toBeVisible();
+    await expect(
+      adventureSelect(page).locator(`option[value="${activeAdventureId}"]`),
+    ).toBeAttached();
+    await expect(page).not.toHaveURL(/newEncounterCreated/);
+
+    await pushRoute(page, `/encounters/new/?campaignId=${seed.campaignId}`);
+    await expect(page).toHaveURL(/\/encounters\/new\//);
+    await expect(adventureSelect(page)).toHaveValue(seed.adventureId);
   });
 });
