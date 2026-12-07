@@ -5,44 +5,55 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
+import posthog from 'posthog-js';
 import { asyncFetch } from '../data/graphql/graphql-fetcher';
 import { setThemeMutation } from '../data/graphql/snippets/user-preferences';
 import { logger } from '../lib/logger';
+import {
+  applyThemeChoice,
+  normalizeThemeChoice,
+  resolveTheme,
+  systemPrefersDark,
+  THEME_STORAGE_KEY,
+  ThemeChoice,
+} from '../lib/themes';
 
 interface ThemeContextType {
-  theme: string;
-  setTheme: (theme: string) => void;
+  theme: ThemeChoice;
+  setTheme: (theme: ThemeChoice) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const getInitialTheme = (): string => {
+const getInitialTheme = (): ThemeChoice => {
   try {
-    return localStorage?.getItem('dme-theme') || 'cupcake';
-  } catch (error) {
-    return 'cupcake';
+    return normalizeThemeChoice(localStorage?.getItem(THEME_STORAGE_KEY));
+  } catch (_error) {
+    return 'system';
   }
 };
 
+const isDark = (theme: ThemeChoice): boolean =>
+  resolveTheme(theme, systemPrefersDark()) === 'dark';
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<string>(getInitialTheme);
+  const [theme, setThemeState] = useState<ThemeChoice>(getInitialTheme);
+
   useEffect(() => {
     try {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dme-theme', theme);
+      applyThemeChoice(theme, document.documentElement);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch (error) {
       logger.error('Failed to apply theme to DOM/localStorage', {
         error: error instanceof Error ? error.message : String(error),
-        theme: theme,
+        theme,
       });
-      logger.error(
-        '[ThemeContext] Error applying theme to DOM/localStorage:',
-        error,
-      );
     }
+
+    posthog.register({ theme, theme_is_dark: isDark(theme) });
   }, [theme]);
 
-  const saveThemeToDb = async (themeToSave: string) => {
+  const saveThemeToDb = async (themeToSave: ThemeChoice) => {
     try {
       await asyncFetch(setThemeMutation, {
         input: { theme: themeToSave },
@@ -52,12 +63,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : String(error),
         theme: themeToSave,
       });
-      logger.error('[ThemeContext] Error saving theme to DB:', error);
     }
   };
 
-  const setTheme = (newTheme: string): void => {
+  const setTheme = (newTheme: ThemeChoice): void => {
     setThemeState(newTheme);
+    posthog.capture('theme_changed', {
+      new_theme: newTheme,
+      is_dark: isDark(newTheme),
+    });
 
     saveThemeToDb(newTheme);
   };
@@ -74,5 +88,6 @@ export function useTheme(): ThemeContextType {
   if (context === undefined) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
+
   return context;
 }

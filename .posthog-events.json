@@ -46,8 +46,8 @@
   },
   {
     "eventName": "theme_changed",
-    "description": "User changes their theme preference",
-    "filePath": "pages/account-settings.tsx"
+    "description": "User picks System, Light or Dark in the navbar or in account settings",
+    "filePath": "context/ThemeContext.tsx"
   },
   {
     "eventName": "turn_advanced",

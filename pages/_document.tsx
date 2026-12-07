@@ -1,7 +1,6 @@
 import Document, { Head, Html, Main, NextScript } from 'next/document';
 import { DocumentContext } from 'next/document';
-
-const themeInitScript = `(function(){try{var t=localStorage.getItem('dme-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+import { themeInitScript } from '../lib/themes';
 
 export default class MyDocument extends Document {
   static async getInitialProps(ctx: DocumentContext) {
@@ -13,7 +12,7 @@ export default class MyDocument extends Document {
 
   render() {
     return (
-      <Html lang="en" data-theme="cupcake">
+      <Html lang="en">
         <Head>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <meta name="application-name" content="Encounter Manager" />
