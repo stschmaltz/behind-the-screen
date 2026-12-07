@@ -34,6 +34,10 @@ header .dropdown-content :where(a, button):focus-visible {
   outline-color: oklch(var(--p));
 }
 
+footer :where(a, button):focus-visible {
+  outline-color: oklch(var(--nc));
+}
+
 ::selection {
   background-color: oklch(var(--p) / 0.25);
 }
