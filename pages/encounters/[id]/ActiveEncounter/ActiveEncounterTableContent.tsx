@@ -151,8 +151,8 @@ const ActiveEncounterTableContent: React.FC<
   return (
     <div className="w-full max-w-full lg:flex lg:items-start lg:gap-4">
       <div className="w-full min-w-0 flex flex-col lg:flex-1">
-        <div className="flex flex-col-reverse sm:flex-row gap-6 mb-2 w-full items-center justify-center rounded-lg p-2 border border-base-300  bg-base-100">
-          <div className="flex flex-col items-center gap-2 w-full mt-2 md:mt-0 sm:w-1/2 ">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 mb-2 w-full items-center justify-center rounded-lg p-2 border border-base-300  bg-base-100">
+          <div className="flex flex-col items-center gap-2 w-full sm:mt-2 md:mt-0 sm:w-1/2 ">
             <div className="flex flex-wrap gap-2 justify-center items-center mb-2">
               <span className="badge  badge-outline">
                 Round {encounter.currentRound ?? 1}
@@ -181,7 +181,7 @@ const ActiveEncounterTableContent: React.FC<
               />
             </div>
           </div>
-          <div className="flex flex-col gap-2 w-full sm:w-1/4 ml-4">
+          <div className="flex flex-row sm:flex-col gap-2 w-full sm:w-1/4 sm:ml-4">
             <div className="w-full flex-1">
               <NewEnemyModal
                 onAddCharacter={(character, initiative, type) => {

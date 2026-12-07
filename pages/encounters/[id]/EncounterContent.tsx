@@ -162,8 +162,8 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
   return (
     <div className={`p-4 ${status === 'active' ? '' : 'max-w-4xl mx-auto'}`}>
       <div className="card bg-base-100 shadow-sm mb-4">
-        <div className="card-body">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="card-body p-4 sm:p-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-4">
             <div className="flex-grow">
               <div className="flex items-center gap-2">
                 <InlineEditableText
@@ -171,7 +171,7 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
                   onSave={handleNameSave}
                   isSaving={isSaving}
                   placeholder="Enter Encounter Name"
-                  displayClassName="card-title text-3xl font-bold cursor-pointer hover:bg-base-200 p-1 rounded"
+                  displayClassName="card-title text-2xl sm:text-3xl font-bold cursor-pointer hover:bg-base-200 p-1 rounded"
                   inputClassName="input input-bordered input-lg w-full font-bold text-3xl"
                   ariaLabel="Encounter name"
                 />
