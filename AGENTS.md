@@ -83,6 +83,7 @@ Touch these in order, or the change will silently not work:
 - Hook file names are mixed (`use-thing.ts`, `use-thing.hook.ts`, `useThing.ts`, and data hooks named `get-thing.ts`). Use `use-thing.ts` for new files and do not rename existing ones as a side effect.
 - Tests live in `__tests__/` beside the code they cover.
 - Analytics events go through `posthog.capture`. List every event in `.posthog-events.json` and keep that file truthful. Nothing is sent from `localhost` (`lib/analytics-filter.ts`), so check new events on a preview deployment.
+- Session replays hide everything typed into a field except number inputs (HP, AC, initiative), which `lib/replay-masking.ts` lets through. Asterisks in a replayed field are masking, not missing data.
 
 ## Gotchas
 

@@ -26,6 +26,7 @@ Each test sits in a `__tests__/` directory beside the code it covers and is name
 | Combat and setup controls | `__tests__/encounters/active-encounter.test.tsx`, `__tests__/encounters/encounter-controls.test.tsx` |
 | Toasts and form inputs    | `lib/__tests__/daisy-toast.test.tsx`, `components/ui/__tests__/FormInput.test.tsx`                   |
 | Analytics event filter    | `lib/__tests__/analytics-filter.test.ts`                                                             |
+| Replay input masking      | `lib/__tests__/replay-masking.test.ts`                                                               |
 | Query cache and sharing   | `lib/__tests__/query-cache.test.ts`, `hooks/__tests__/use-async-query.test.tsx`                      |
 
 Not covered by unit tests: resolvers, repositories, REST routes and most components. Check those by hand or in a browser.
