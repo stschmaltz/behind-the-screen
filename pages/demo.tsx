@@ -140,15 +140,18 @@ const DemoPage: NextPage = () => {
       />
       <div className="bg-base-200">
         <div className="px-4 pt-4">
-          <div className="rounded-lg border border-primary/40 bg-base-100 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="rounded-lg border border-primary/40 bg-base-100 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
             <div className="flex-1 min-w-0">
-              <h1 className="text-lg font-bold">
+              <h1 className="text-base sm:text-lg font-bold">
                 Demo encounter, no account needed
               </h1>
               <p className="text-sm text-base-content text-opacity-80">
                 Run this sample combat as you would at the table. Changes stay
-                in this browser. Sign up free to build and save your own
-                encounters.
+                in this browser.
+                <span className="hidden sm:inline">
+                  {' '}
+                  Sign up free to build and save your own encounters.
+                </span>
               </p>
             </div>
             <div className="flex gap-2 shrink-0">
