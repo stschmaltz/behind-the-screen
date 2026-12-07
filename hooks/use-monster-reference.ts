@@ -1,35 +1,11 @@
 import { useEffect, useState } from 'react';
+import { loadMonsterCatalog } from './use-monsters.hook';
 import { EncounterCharacter } from '../types/encounters';
 import {
   findLibraryMonster,
   MonsterReference,
   toMonsterReference,
 } from '../lib/monsterReference';
-
-interface LibraryMonster {
-  name: string;
-  meta?: string;
-}
-
-let libraryPromise: Promise<LibraryMonster[]> | null = null;
-
-const loadMonsterLibrary = (): Promise<LibraryMonster[]> => {
-  if (!libraryPromise) {
-    const pending = fetch('/api/monsters').then((response) => {
-      if (!response.ok) {
-        throw new Error('Failed to fetch monsters');
-      }
-
-      return response.json() as Promise<LibraryMonster[]>;
-    });
-    pending.catch(() => {
-      if (libraryPromise === pending) libraryPromise = null;
-    });
-    libraryPromise = pending;
-  }
-
-  return libraryPromise;
-};
 
 export const useMonsterReference = (
   character: Pick<EncounterCharacter, 'name' | 'meta' | 'monsterSource'>,
@@ -43,8 +19,8 @@ export const useMonsterReference = (
 
     if (!monsterSource && !meta) return;
 
-    loadMonsterLibrary()
-      .then((monsters) => {
+    loadMonsterCatalog()
+      .then(({ monsters }) => {
         if (!isCurrent) return;
         setReference(
           toMonsterReference(
