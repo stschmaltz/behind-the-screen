@@ -132,7 +132,7 @@ function Layout({ children }: LayoutProps) {
             <div>
               All rights reserved.
               <button
-                className="ml-2 underline hover:text-primary transition-colors text-xs"
+                className="ml-2 underline hover:opacity-80 transition-opacity text-xs"
                 onClick={() => setShowLegalModal(true)}
                 aria-label="View Legal Notice"
                 type="button"
