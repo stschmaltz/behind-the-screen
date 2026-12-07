@@ -6,7 +6,7 @@ Encounter Manager (repo name `behind-the-screen`, live at https://encountermanag
 
 - **Encounter management is the product.** Prep an encounter, run it at the table, improvise one in under a minute. Changes should make one of those three faster or quieter.
 - The NPC and loot generators get very little use and may be removed. Do not invest in them unless asked.
-- Prefer removing friction over adding features. Barely-used features (notes, NPC character type, themes) are candidates to cut, so do not build on top of them.
+- Prefer removing friction over adding features. Barely-used features (notes, NPC character type) are candidates to cut, so do not build on top of them.
 - Most combat happens on desktop, in sessions lasting one to three hours. Losing a DM's in-progress fight is the worst bug this app can have.
 
 ## Commands
@@ -79,6 +79,7 @@ Touch these in order, or the change will silently not work:
 - ESLint errors on `any` and on unused variables (prefix intentionally unused ones with `_`), and warns on `console` and on a missing blank line before `return`.
 - Log through `logger` from `lib/logger.ts`.
 - Style with DaisyUI component classes (`btn`, `card`, `modal`) and Tailwind utilities. Check `components/ui/` before writing a new primitive.
+- There are two themes, light and dark, defined in `styles/themes.js`; the picker adds System, which follows the device. Colour only with theme tokens (`text-base-content`, `bg-primary`, `text-error`), never Tailwind palette colours such as `text-gray-500`, and use `text-base-content/70` for muted text. `lib/__tests__/theme-contrast.test.ts` fails if a palette change drops a text pairing below WCAG 4.5:1.
 - Update state immutably. Put complex state transitions in a hook or in `lib/`, where they can be unit tested, and keep components thin.
 - Hook file names are mixed (`use-thing.ts`, `use-thing.hook.ts`, `useThing.ts`, and data hooks named `get-thing.ts`). Use `use-thing.ts` for new files and do not rename existing ones as a side effect.
 - Tests live in `__tests__/` beside the code they cover.
