@@ -77,6 +77,8 @@ First time only: `npx playwright install chromium`.
   seeds its own encounter through the GraphQL API (`e2e/support/api.ts`). The
   newcomer user has no campaigns: `e2e/first-encounter.spec.ts` purges it before
   and after its run to test a brand-new DM's first encounter.
+- **Demo.** `e2e/demo.spec.ts` runs signed out against `/demo`. The demo keeps
+  its state in the browser, so those tests write nothing to the database.
 - **Safety.** The suite writes to whatever database `.env.local` points at and
   refuses to run unless `DB_NAME` contains `dev`, `test`, `e2e` or `local`
   (override with `E2E_ALLOW_ANY_DB=true`). It only ever touches the test users'
