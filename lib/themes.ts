@@ -68,10 +68,24 @@ export const resolveTheme = (
   return prefersDark ? 'dark' : 'light';
 };
 
+const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+
+const canMatchMedia = (): boolean =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+
 export const systemPrefersDark = (): boolean =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-color-scheme: dark)').matches;
+  canMatchMedia() && window.matchMedia(DARK_SCHEME_QUERY).matches;
+
+export const onSystemSchemeChange = (listener: () => void): (() => void) => {
+  if (!canMatchMedia()) return () => undefined;
+
+  const query = window.matchMedia(DARK_SCHEME_QUERY);
+  if (typeof query.addEventListener !== 'function') return () => undefined;
+
+  query.addEventListener('change', listener);
+
+  return () => query.removeEventListener('change', listener);
+};
 
 export const applyThemeChoice = (
   choice: ThemeChoice,

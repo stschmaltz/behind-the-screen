@@ -35,10 +35,33 @@ const renderProbe = () =>
     </ThemeProvider>,
   );
 
+const fakeSystemScheme = () => {
+  const listeners = new Set<() => void>();
+  const query = {
+    matches: false,
+    addEventListener: (_type: string, listener: () => void) =>
+      listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) =>
+      listeners.delete(listener),
+  };
+  window.matchMedia = jest.fn(() => query) as unknown as typeof matchMedia;
+
+  return {
+    listeners,
+    switchTo: (scheme: 'light' | 'dark') => {
+      query.matches = scheme === 'dark';
+      listeners.forEach((listener) => listener());
+    },
+  };
+};
+
 describe('ThemeProvider', () => {
+  const originalMatchMedia = window.matchMedia;
+
   afterEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    window.matchMedia = originalMatchMedia;
   });
 
   it('follows the device for a first-time visitor', () => {
@@ -85,6 +108,33 @@ describe('ThemeProvider', () => {
       theme: 'dark',
       theme_is_dark: true,
     });
+  });
+
+  it('keeps the reported palette current when the device switches under System', () => {
+    const device = fakeSystemScheme();
+    renderProbe();
+
+    expect(posthog.register).toHaveBeenLastCalledWith({
+      theme: 'system',
+      theme_is_dark: false,
+    });
+
+    device.switchTo('dark');
+
+    expect(posthog.register).toHaveBeenLastCalledWith({
+      theme: 'system',
+      theme_is_dark: true,
+    });
+  });
+
+  it('stops watching the device once an explicit theme is picked', async () => {
+    const device = fakeSystemScheme();
+    renderProbe();
+    expect(device.listeners.size).toBe(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Go dark' }));
+
+    expect(device.listeners.size).toBe(0);
   });
 
   it('clears the explicit theme when switching back to the device setting', async () => {

@@ -12,6 +12,7 @@ import { logger } from '../lib/logger';
 import {
   applyThemeChoice,
   normalizeThemeChoice,
+  onSystemSchemeChange,
   resolveTheme,
   systemPrefersDark,
   THEME_STORAGE_KEY,
@@ -49,8 +50,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         theme,
       });
     }
+  }, [theme]);
 
-    posthog.register({ theme, theme_is_dark: isDark(theme) });
+  useEffect(() => {
+    const registerTheme = () =>
+      posthog.register({ theme, theme_is_dark: isDark(theme) });
+
+    registerTheme();
+    if (theme !== 'system') return undefined;
+
+    return onSystemSchemeChange(registerTheme);
   }, [theme]);
 
   const saveThemeToDb = async (themeToSave: ThemeChoice) => {
