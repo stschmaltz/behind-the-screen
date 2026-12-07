@@ -1,4 +1,4 @@
-import { MouseEvent, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Tooltip } from 'react-tooltip';
 import { logger } from '../lib/logger';
@@ -24,8 +24,31 @@ const DescriptionDisplay: React.FC<DescriptionDisplayProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const hasDescription = description && description.trim().length > 0;
   const tooltipId = `desc-tooltip-${encounterId}`;
+
+  useEffect(() => {
+    if (!isOpen || isEditing) return;
+
+    const closeOnOutsideClick = (event: globalThis.MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [isOpen, isEditing]);
 
   const handleSave = async () => {
     if (!onUpdateDescription || !isEditable) return;
@@ -60,7 +83,10 @@ const DescriptionDisplay: React.FC<DescriptionDisplayProps> = ({
   }
 
   return (
-    <div className={`inline-block flex items-center h-full mt-1 ${className}`}>
+    <div
+      ref={containerRef}
+      className={`inline-block flex items-center h-full mt-1 ${className}`}
+    >
       <button
         type="button"
         data-tooltip-id={tooltipId}
@@ -76,7 +102,7 @@ const DescriptionDisplay: React.FC<DescriptionDisplayProps> = ({
         clickable
         events={['click']}
         openOnClick
-        place="top"
+        place="bottom-start"
         variant="info"
         className="!opacity-100 !z-50 max-w-xs !bg-transparent"
         isOpen={isOpen}
@@ -97,7 +123,7 @@ const DescriptionDisplay: React.FC<DescriptionDisplayProps> = ({
               )}
             </>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 w-64 max-w-full">
               <textarea
                 className="textarea textarea-bordered textarea-sm w-full"
                 value={editedDescription}
