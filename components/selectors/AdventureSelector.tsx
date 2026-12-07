@@ -3,6 +3,7 @@ import { getAllAdventures } from '../../hooks/adventure/get-all-adventures';
 import { asyncFetch } from '../../data/graphql/graphql-fetcher';
 import { saveAdventureMutation } from '../../data/graphql/snippets/adventure';
 import { logger } from '../../lib/logger';
+import { pickDefaultAdventureId } from '../../lib/defaultAdventure';
 
 export interface AdventureChangeMeta {
   isAutomatic: boolean;
@@ -18,7 +19,11 @@ interface AdventureSelectorProps {
   required?: boolean;
   onPendingNameChange?: (name: string) => void;
   onCreatingChange?: (isCreating: boolean) => void;
+  recentAdventureIds?: readonly string[];
+  recentAdventuresReady?: boolean;
 }
+
+const NO_RECENT_ADVENTURES: readonly string[] = [];
 
 interface SaveAdventureResponse {
   saveAdventure: {
@@ -36,6 +41,8 @@ const AdventureSelector: React.FC<AdventureSelectorProps> = ({
   required = false,
   onPendingNameChange,
   onCreatingChange,
+  recentAdventureIds = NO_RECENT_ADVENTURES,
+  recentAdventuresReady = true,
 }) => {
   const {
     adventures,
@@ -97,16 +104,24 @@ const AdventureSelector: React.FC<AdventureSelectorProps> = ({
       (adventure) =>
         adventure.status === 'active' && adventure.campaignId === campaignId,
     );
-    if (activeAdventures.length !== 1) return;
+    if (activeAdventures.length > 1 && !recentAdventuresReady) return;
+
+    const defaultAdventureId = pickDefaultAdventureId(
+      activeAdventures,
+      recentAdventureIds,
+    );
+    if (!defaultAdventureId) return;
 
     autoSelectedCampaignId.current = campaignId;
-    onAdventureChange(activeAdventures[0]._id, { isAutomatic: true });
+    onAdventureChange(defaultAdventureId, { isAutomatic: true });
   }, [
     required,
     campaignId,
     adventuresLoading,
     selectedAdventureId,
     sortedAdventuresForDropdown,
+    recentAdventureIds,
+    recentAdventuresReady,
     onAdventureChange,
   ]);
 

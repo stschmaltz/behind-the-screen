@@ -11,7 +11,7 @@ interface GetAllEncountersOptions {
   adventureId?: string;
 }
 
-const transformEncounters = (data: AllEncountersResponse): Encounter[] =>
+export const transformEncounters = (data: AllEncountersResponse): Encounter[] =>
   data.allEncounters;
 
 function getAllEncounters(options?: GetAllEncountersOptions): {

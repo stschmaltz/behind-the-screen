@@ -16,6 +16,7 @@ import {
 import { useManageCampaign } from '../../../hooks/campaign/use-manage-campaign';
 import { useManageAdventure } from '../../../hooks/adventure/use-manage-adventure';
 import { getAllAdventures } from '../../../hooks/adventure/get-all-adventures';
+import { useRecentAdventureIds } from '../../../hooks/encounter/use-recent-adventure-ids';
 import {
   campaignHasAdventuresNow,
   DEFAULT_ADVENTURE_NAME,
@@ -98,6 +99,13 @@ const NewEncounterPage: NextPage = () => {
     refresh: refreshAdventures,
   } = getAllAdventures({ campaignId: targetCampaignId });
   const campaignHasAdventures = adventures.length > 0 || !!adventuresError;
+  const selectorCampaignId = campaignId ?? activeCampaignId;
+  const { adventureIds: recentAdventureIds, ready: recentAdventuresReady } =
+    useRecentAdventureIds(isFirstCampaign ? undefined : selectorCampaignId);
+  const isChoosingDefaultAdventure =
+    !adventureId &&
+    !recentAdventuresReady &&
+    adventures.filter((adventure) => adventure.status === 'active').length > 1;
   const willCreateAdventure =
     !!targetCampaignId &&
     !adventuresLoading &&
@@ -303,10 +311,12 @@ const NewEncounterPage: NextPage = () => {
               />
               <AdventureSelector
                 selectedAdventureId={adventureId}
-                selectedCampaignId={campaignId ?? activeCampaignId ?? ''}
+                selectedCampaignId={selectorCampaignId ?? ''}
                 onAdventureChange={handleAdventureChange}
                 onPendingNameChange={setPendingAdventureName}
                 onCreatingChange={setIsCreatingAdventure}
+                recentAdventureIds={recentAdventureIds}
+                recentAdventuresReady={recentAdventuresReady}
                 required
               />
               {willCreateAdventure && (
@@ -340,7 +350,8 @@ const NewEncounterPage: NextPage = () => {
                 isPreparingHome ||
                 isCreatingAdventure ||
                 (hasCampaigns && !campaignId) ||
-                (!!campaignId && adventuresLoading)
+                (!!campaignId && adventuresLoading) ||
+                isChoosingDefaultAdventure
               }
               label="Save"
             />

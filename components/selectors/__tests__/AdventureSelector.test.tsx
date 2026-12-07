@@ -5,18 +5,31 @@ import userEvent from '@testing-library/user-event';
 import AdventureSelector from '../AdventureSelector';
 import { asyncFetch } from '../../../data/graphql/graphql-fetcher';
 
-const adventure = (id: string, campaignId: string) => ({
+const adventure = (
+  id: string,
+  campaignId: string,
+  overrides: { status?: string; createdAt?: Date } = {},
+) => ({
   _id: id,
   campaignId,
   name: `Adventure ${id}`,
   status: 'active',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
+  ...overrides,
 });
 
 const adventuresByCampaign: Record<string, ReturnType<typeof adventure>[]> = {
   a: [adventure('a1', 'a')],
   b: [],
+  c: [
+    adventure('c1', 'c', { createdAt: new Date('2024-01-01') }),
+    adventure('c2', 'c', { createdAt: new Date('2024-02-01') }),
+    adventure('c3', 'c', {
+      createdAt: new Date('2024-03-01'),
+      status: 'completed',
+    }),
+  ],
 };
 
 jest.mock('../../../hooks/adventure/get-all-adventures', () => ({
@@ -129,5 +142,118 @@ describe('AdventureSelector', () => {
     await waitFor(() =>
       expect(onCreatingChange).toHaveBeenLastCalledWith(false),
     );
+  });
+
+  describe('with several active adventures', () => {
+    it('selects the adventure the last encounter was saved to', () => {
+      const onAdventureChange = jest.fn();
+      render(
+        <AdventureSelector
+          onAdventureChange={onAdventureChange}
+          selectedCampaignId="c"
+          recentAdventureIds={['c1', 'c2']}
+          required
+        />,
+      );
+
+      expect(onAdventureChange).toHaveBeenCalledTimes(1);
+      expect(onAdventureChange).toHaveBeenCalledWith('c1', {
+        isAutomatic: true,
+      });
+    });
+
+    it('selects the newest active adventure when no encounter points at one', () => {
+      const onAdventureChange = jest.fn();
+      render(
+        <AdventureSelector
+          onAdventureChange={onAdventureChange}
+          selectedCampaignId="c"
+          recentAdventureIds={['c3', 'deleted']}
+          required
+        />,
+      );
+
+      expect(onAdventureChange).toHaveBeenCalledTimes(1);
+      expect(onAdventureChange).toHaveBeenCalledWith('c2', {
+        isAutomatic: true,
+      });
+    });
+
+    it('waits for the recent adventures before selecting', () => {
+      const onAdventureChange = jest.fn();
+      const props = {
+        onAdventureChange,
+        selectedCampaignId: 'c',
+        required: true,
+      };
+      const { rerender } = render(
+        <AdventureSelector
+          {...props}
+          recentAdventureIds={[]}
+          recentAdventuresReady={false}
+        />,
+      );
+      expect(onAdventureChange).not.toHaveBeenCalled();
+
+      rerender(
+        <AdventureSelector
+          {...props}
+          recentAdventureIds={['c1']}
+          recentAdventuresReady
+        />,
+      );
+
+      expect(onAdventureChange).toHaveBeenCalledTimes(1);
+      expect(onAdventureChange).toHaveBeenCalledWith('c1', {
+        isAutomatic: true,
+      });
+    });
+
+    it('keeps an adventure that is already selected', () => {
+      const onAdventureChange = jest.fn();
+      render(
+        <AdventureSelector
+          onAdventureChange={onAdventureChange}
+          selectedCampaignId="c"
+          selectedAdventureId="c2"
+          recentAdventureIds={['c1']}
+          required
+        />,
+      );
+
+      expect(onAdventureChange).not.toHaveBeenCalled();
+    });
+
+    it('does not select again after the user clears the adventure', async () => {
+      const user = userEvent.setup();
+      const onAdventureChange = jest.fn();
+      const props = {
+        onAdventureChange,
+        selectedCampaignId: 'c',
+        recentAdventureIds: ['c1'],
+        required: true,
+      };
+      const { rerender } = render(
+        <AdventureSelector {...props} selectedAdventureId="c1" />,
+      );
+
+      await user.selectOptions(screen.getByRole('combobox'), 'all');
+      rerender(<AdventureSelector {...props} />);
+
+      expect(onAdventureChange).toHaveBeenCalledTimes(1);
+      expect(onAdventureChange).toHaveBeenLastCalledWith(undefined);
+    });
+
+    it('leaves the list filter on all adventures', () => {
+      const onAdventureChange = jest.fn();
+      render(
+        <AdventureSelector
+          onAdventureChange={onAdventureChange}
+          selectedCampaignId="c"
+        />,
+      );
+
+      expect(onAdventureChange).not.toHaveBeenCalled();
+    });
   });
 });
