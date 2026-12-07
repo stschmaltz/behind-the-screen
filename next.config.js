@@ -34,7 +34,7 @@ const securityHeaders = [
   {
     key: 'Content-Security-Policy',
     // Adjust this policy based on your specific needs
-    value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' storage.ko-fi.com va.vercel-scripts.com js.stripe.com us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' storage.ko-fi.com; font-src 'self'; img-src 'self' d205bpvrqc9yn1.cloudfront.net media-waterdeep.cursecdn.com data: storage.ko-fi.com; frame-src ko-fi.com js.stripe.com; object-src 'none'; frame-ancestors 'none'; connect-src 'self' https://api.sendgrid.com us.i.posthog.com us-assets.i.posthog.com;`,
+    value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' storage.ko-fi.com va.vercel-scripts.com js.stripe.com us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' storage.ko-fi.com; font-src 'self'; img-src 'self' d205bpvrqc9yn1.cloudfront.net media-waterdeep.cursecdn.com www.dndbeyond.com data: storage.ko-fi.com; frame-src ko-fi.com js.stripe.com; object-src 'none'; frame-ancestors 'none'; connect-src 'self' https://api.sendgrid.com us.i.posthog.com us-assets.i.posthog.com;`,
   },
 ];
 
