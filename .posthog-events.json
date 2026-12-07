@@ -46,7 +46,7 @@
   },
   {
     "eventName": "theme_changed",
-    "description": "User picks System, Light or Dark in the navbar or in account settings",
+    "description": "User picks a theme (System, Light, Dark or a fantasy theme) in the navbar or in account settings",
     "filePath": "context/ThemeContext.tsx"
   },
   {

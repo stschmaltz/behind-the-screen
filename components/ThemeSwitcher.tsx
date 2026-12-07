@@ -34,7 +34,7 @@ const ThemeSwitcher: React.FC = () => {
       </button>
       {isOpen && (
         <div className="mt-0 dropdown-content shadow-2xl bg-base-100 rounded-box w-max p-2 z-50 pop-in origin-top-right text-base-content border border-base-300">
-          <ThemeChoiceButtons className="join-vertical md:join-horizontal" />
+          <ThemeChoiceButtons joinClassName="join-vertical md:join-horizontal" />
         </div>
       )}
     </div>

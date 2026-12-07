@@ -1,12 +1,16 @@
+import * as palettes from '../../styles/themes';
 import {
   applyThemeChoice,
+  isDarkChoice,
   normalizeThemeChoice,
-  resolveTheme,
   RETIRED_DARK_THEMES,
   RETIRED_LIGHT_THEMES,
   THEME_STORAGE_KEY,
   themeInitScript,
+  THEMES,
 } from '../themes';
+
+const paletteByName: Record<string, Record<string, string>> = palettes;
 
 const storedValues = [
   null,
@@ -16,15 +20,15 @@ const storedValues = [
   'dark',
   'cupcake',
   'not-a-theme',
+  ...THEMES.map((theme) => theme.id),
   ...RETIRED_DARK_THEMES,
   ...RETIRED_LIGHT_THEMES,
 ];
 
 describe('normalizeThemeChoice', () => {
-  it('keeps the three current choices', () => {
+  it('keeps System and every current theme', () => {
     expect(normalizeThemeChoice('system')).toBe('system');
-    expect(normalizeThemeChoice('light')).toBe('light');
-    expect(normalizeThemeChoice('dark')).toBe('dark');
+    THEMES.forEach(({ id }) => expect(normalizeThemeChoice(id)).toBe(id));
   });
 
   it('follows the device when nothing usable is stored', () => {
@@ -46,12 +50,33 @@ describe('normalizeThemeChoice', () => {
   });
 });
 
-describe('resolveTheme', () => {
+describe('isDarkChoice', () => {
   it('uses the device setting only for the system choice', () => {
-    expect(resolveTheme('system', true)).toBe('dark');
-    expect(resolveTheme('system', false)).toBe('light');
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme('dark', false)).toBe('dark');
+    expect(isDarkChoice('system', true)).toBe(true);
+    expect(isDarkChoice('system', false)).toBe(false);
+    expect(isDarkChoice('light', true)).toBe(false);
+    expect(isDarkChoice('dark', false)).toBe(true);
+  });
+
+  it('knows which fantasy themes are dark', () => {
+    expect(isDarkChoice('parchment', true)).toBe(false);
+    expect(isDarkChoice('dungeon', false)).toBe(true);
+  });
+});
+
+describe('theme list', () => {
+  it('has a palette for every theme and a theme for every palette', () => {
+    const paletteNames = Object.keys(paletteByName).filter(
+      (name) => name !== 'default',
+    );
+
+    expect(paletteNames.sort()).toEqual(THEMES.map((theme) => theme.id).sort());
+  });
+
+  it.each(THEMES)('marks $id as dark only if its palette is', (theme) => {
+    expect(paletteByName[theme.id]['color-scheme']).toBe(
+      theme.dark ? 'dark' : 'light',
+    );
   });
 });
 
