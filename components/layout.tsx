@@ -102,7 +102,7 @@ function Layout({ children }: LayoutProps) {
           >
             <div className="flex flex-col items-center gap-4 fade-in">
               <span className="loading loading-spinner loading-lg text-primary" />
-              <p className="text-base-content/60">Loading your table...</p>
+              <p className="text-base-content/70">Loading your table...</p>
             </div>
           </div>
         ) : (
@@ -132,7 +132,7 @@ function Layout({ children }: LayoutProps) {
             <div>
               All rights reserved.
               <button
-                className="ml-2 underline hover:text-primary transition-colors text-xs"
+                className="ml-2 underline hover:opacity-80 transition-opacity text-xs"
                 onClick={() => setShowLegalModal(true)}
                 aria-label="View Legal Notice"
                 type="button"

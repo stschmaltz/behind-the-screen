@@ -279,7 +279,7 @@ const LootGeneratorPage: NextPage = () => {
             Roll treasure for your party in seconds: coins, gear and trinkets
             scaled to party level, ready to hand out at the end of an encounter.
           </p>
-          <p className="text-xs text-base-content/60">
+          <p className="text-xs text-base-content/70">
             <span className="badge badge-accent badge-sm mr-2">Beta</span>
             Have feedback or ideas?{' '}
             <Link href="/feedback" className="link link-primary">

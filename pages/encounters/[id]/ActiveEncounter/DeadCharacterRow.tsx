@@ -21,7 +21,7 @@ const DeadCharacterRow: React.FC<DeadCharacterRowProps> = ({
       <div className="flex items-center gap-2">
         <span className="text-sm line-through">{character.name}</span>
         {character.type === 'enemy' && monsterData && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-base-content/70">
             ({character.initiative})
           </span>
         )}

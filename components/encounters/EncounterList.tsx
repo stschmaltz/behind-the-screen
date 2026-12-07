@@ -82,7 +82,7 @@ const EncounterList = ({
             ))}
           </div>
         ) : (
-          <div className="text-sm text-gray-500 italic mt-1 mb-2">
+          <div className="text-sm text-base-content/70 italic mt-1 mb-2">
             {filteredEncounters.length} {title.toLowerCase()}
           </div>
         )}

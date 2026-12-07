@@ -18,7 +18,7 @@ const NpcDisplay: React.FC<NpcDisplayProps> = ({ npc, isGenerating }) => {
               <p className="text-2xl font-semibold text-primary">
                 Generating your NPC...
               </p>
-              <p className="text-base text-base-content/60">
+              <p className="text-base text-base-content/70">
                 Creating a unique character
               </p>
             </div>
@@ -34,7 +34,7 @@ const NpcDisplay: React.FC<NpcDisplayProps> = ({ npc, isGenerating }) => {
         <div className="card-body py-20">
           <div className="flex flex-col items-center justify-center text-center space-y-4">
             <UserIcon className="w-20 h-20 text-base-300" />
-            <p className="text-xl text-base-content/60">
+            <p className="text-xl text-base-content/70">
               Generate an NPC to see the results here
             </p>
           </div>
@@ -54,25 +54,25 @@ const NpcDisplay: React.FC<NpcDisplayProps> = ({ npc, isGenerating }) => {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <h3 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide mb-1">
+              <h3 className="font-semibold text-sm text-base-content/70 uppercase tracking-wide mb-1">
                 Race
               </h3>
               <p className="text-base font-medium">{npc.race}</p>
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide mb-1">
+              <h3 className="font-semibold text-sm text-base-content/70 uppercase tracking-wide mb-1">
                 Gender
               </h3>
               <p className="text-base font-medium">{npc.gender}</p>
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide mb-1">
+              <h3 className="font-semibold text-sm text-base-content/70 uppercase tracking-wide mb-1">
                 Age
               </h3>
               <p className="text-base font-medium">{npc.age}</p>
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide mb-1">
+              <h3 className="font-semibold text-sm text-base-content/70 uppercase tracking-wide mb-1">
                 Occupation
               </h3>
               <p className="text-base font-medium">{npc.occupation}</p>

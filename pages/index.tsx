@@ -165,7 +165,7 @@ const HomePage: NextPage = () => {
               </a>
             )}
           </div>
-          <p className="reveal text-sm text-base-content/60" style={stagger(1)}>
+          <p className="reveal text-sm text-base-content/70" style={stagger(1)}>
             {user
               ? 'Free to use. No ads, no spam.'
               : 'No account needed for the demo. Free to use, no ads, no spam.'}

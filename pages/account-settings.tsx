@@ -4,56 +4,16 @@ import { NextPage } from 'next';
 import Head from 'next/head';
 import posthog from 'posthog-js';
 import { useCurrentUserContext } from '../context/UserContext';
-import { useTheme } from '../context/ThemeContext';
-import { darkThemes, themeDisplayNames } from '../components/theme-options';
+import { ThemeChoiceButtons } from '../components/ThemeChoiceButtons';
 
 const AccountSettingsPage: NextPage = () => {
   const router = useRouter();
   const { currentUser } = useCurrentUserContext();
-  const { theme: currentTheme, setTheme } = useTheme();
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmValue, setConfirmValue] = useState('');
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
-  // Common themes to show at the top
-  const commonThemes = ['light', 'dark', 'cupcake', 'cyberpunk'];
-
-  // All other themes
-  const additionalThemes = [
-    'acid',
-    'autumn',
-    'business',
-    'dim',
-    'dracula',
-    'emerald',
-    'fantasy',
-    'garden',
-    'halloween',
-    'lemonade',
-    'night',
-    'nord',
-    'pastel',
-    'retro',
-    'sunset',
-    'synthwave',
-    'valentine',
-    'winter',
-  ].sort((a, b) => {
-    const nameA = themeDisplayNames[a]?.toLowerCase() || a;
-    const nameB = themeDisplayNames[b]?.toLowerCase() || b;
-
-    return nameA.localeCompare(nameB);
-  });
-
-  const handleThemeChange = (theme: string) => {
-    setTheme(theme);
-    posthog.capture('theme_changed', {
-      new_theme: theme,
-      is_dark: darkThemes.has(theme),
-    });
-  };
 
   const handleOpenDeleteModal = () => {
     setShowDeleteConfirmation(true);
@@ -137,61 +97,10 @@ const AccountSettingsPage: NextPage = () => {
             <h2 className="card-title">Appearance</h2>
             <div className="mb-4">
               <h3 className="text-lg font-medium mb-2">Theme</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 w-full gap-2 mb-4">
-                {commonThemes.map((theme) => (
-                  <button
-                    key={theme}
-                    onClick={() => handleThemeChange(theme)}
-                    className={`btn btn-xs font-medium items-center justify-start text-left border-2 focus:ring-2 focus:ring-primary/30 hover:ring-2 hover:ring-primary/20 transition-colors duration-100 ${
-                      currentTheme === theme
-                        ? 'bg-primary text-primary-content border-primary'
-                        : darkThemes.has(theme)
-                          ? 'bg-gray-600 text-white border-gray-500'
-                          : 'bg-gray-100 text-gray-900 border-gray-200'
-                    }`}
-                  >
-                    <span className="flex flex-row items-center gap-2">
-                      {darkThemes.has(theme) ? (
-                        <span title="Dark theme">🌙</span>
-                      ) : (
-                        <span title="Light theme">☀️</span>
-                      )}
-                      {themeDisplayNames[theme] || theme}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <details className="collapse collapse-arrow bg-base-100">
-                <summary className="collapse-title font-medium">
-                  More themes
-                </summary>
-                <div className="collapse-content">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 pt-2">
-                    {additionalThemes.map((theme) => (
-                      <button
-                        key={theme}
-                        onClick={() => handleThemeChange(theme)}
-                        className={`btn btn-xs font-medium items-center justify-start text-left border-2 focus:ring-2 focus:ring-primary/30 hover:ring-2 hover:ring-primary/20 transition-colors duration-100 ${
-                          currentTheme === theme
-                            ? 'bg-primary text-primary-content border-primary'
-                            : darkThemes.has(theme)
-                              ? 'bg-gray-600 text-white border-gray-500'
-                              : 'bg-gray-100 text-gray-900 border-gray-200'
-                        }`}
-                      >
-                        <span className="flex flex-row items-center gap-2">
-                          {darkThemes.has(theme) ? (
-                            <span title="Dark theme">🌙</span>
-                          ) : (
-                            <span title="Light theme">☀️</span>
-                          )}
-                          {themeDisplayNames[theme] || theme}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </details>
+              <ThemeChoiceButtons />
+              <p className="text-sm text-base-content/70 mt-2">
+                System follows your device&apos;s light or dark setting.
+              </p>
             </div>
           </div>
         </div>

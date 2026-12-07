@@ -128,10 +128,14 @@ const ActiveEncounterCharacterRow = forwardRef<
       onUpdateCharacter({ ...character, name: newName });
     };
 
+    const rowTone = isCurrentTurn
+      ? 'bg-primary bg-opacity-10 z-10 border-primary ring-1 ring-primary'
+      : `bg-base-300/40 ${isStatsShown ? 'border-info' : 'border-base-300'}`;
+
     return (
       <div
         ref={ref}
-        className={`card relative border-[1px] ${isCurrentTurn ? 'bg-primary bg-opacity-10 z-10 border-primary ' : 'bg-base-300/40'} ${isStatsShown && !isCurrentTurn ? 'border-info' : ''} shadow-sm mb-1`}
+        className={`card relative border ${rowTone} shadow-sm mb-1`}
       >
         {
           <MonsterDetailModal

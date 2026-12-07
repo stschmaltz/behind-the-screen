@@ -152,7 +152,7 @@ function AdminPage() {
                             {stat.hasRequestedMoreUses ? (
                               <span className="badge badge-warning">Yes</span>
                             ) : (
-                              <span className="text-base-content/50">-</span>
+                              <span className="text-base-content/70">-</span>
                             )}
                           </td>
                         </tr>

@@ -302,7 +302,7 @@ const NpcGeneratorPage: NextPage = () => {
             occupation, personality, appearance, quirks and motivations, ready
             to drop into your session.
           </p>
-          <p className="text-xs text-base-content/60">
+          <p className="text-xs text-base-content/70">
             <span className="badge badge-accent badge-sm mr-2">Beta</span>
             Have feedback or ideas?{' '}
             <Link href="/feedback" className="link link-primary">

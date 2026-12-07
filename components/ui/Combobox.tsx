@@ -155,7 +155,7 @@ const Combobox: React.FC<ComboboxProps> = ({
           />
           <div className="h-full flex items-center pointer-events-none">
             <ChevronDownIcon
-              className={`${size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} text-gray-400`}
+              className={`${size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} text-base-content/70`}
             />
           </div>
         </div>

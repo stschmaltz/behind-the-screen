@@ -67,7 +67,7 @@ export const CharacterHP: React.FC<{
     <span id={hpReadoutId} className="flex flex-col items-end">
       <span
         className={`text-sm font-medium whitespace-nowrap mb-0.5 ${
-          currentHP <= 0 ? 'text-neutral-content text-opacity-70' : ''
+          currentHP <= 0 ? 'text-base-content/70' : ''
         }`}
       >
         HP: {currentHP}/{maxHP}
@@ -87,15 +87,15 @@ export const CharacterHP: React.FC<{
   ) : (
     <span
       id={hpReadoutId}
-      className={`px-2 py-1 rounded-full text-white text-sm font-medium whitespace-nowrap ${
+      className={`px-2 py-1 rounded-full text-sm font-medium whitespace-nowrap ${
         currentHP <= 0
-          ? 'bg-neutral text-neutral-content text-opacity-70'
-          : 'bg-info'
+          ? 'bg-neutral text-neutral-content'
+          : 'bg-info text-info-content'
       }`}
     >
       HP: {currentHP}
       {typeof tempHP === 'number' && tempHP > 0 && (
-        <span className="ml-1 text-info">(+{tempHP})</span>
+        <span className="ml-1">(+{tempHP})</span>
       )}
     </span>
   );

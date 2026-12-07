@@ -475,7 +475,7 @@ const LootTrackerPage: NextPage = () => {
                 currentItem &&
                 typeof currentItem.cost === 'number' && (
                   <div className="mb-4">
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-base-content/70">
                       Original Cost (for reference):
                     </p>
                     <p className="font-semibold">
