@@ -102,7 +102,7 @@ function Layout({ children }: LayoutProps) {
           >
             <div className="flex flex-col items-center gap-4 fade-in">
               <span className="loading loading-spinner loading-lg text-primary" />
-              <p className="text-base-content/60">Loading your table...</p>
+              <p className="text-base-content/70">Loading your table...</p>
             </div>
           </div>
         ) : (

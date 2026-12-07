@@ -40,7 +40,7 @@ const NpcHistory: React.FC<NpcHistoryProps> = ({
       <div className="collapse-content">
         {history.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-base text-base-content/50">
+            <p className="text-base text-base-content/70">
               No history yet. Generate some NPCs to get started!
             </p>
           </div>

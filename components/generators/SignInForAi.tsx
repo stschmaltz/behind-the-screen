@@ -27,7 +27,7 @@ export const SignInForAi = ({
       <SparklesIcon className="h-5 w-5 shrink-0 text-primary" />
       <p className="flex-1 min-w-[12rem] text-sm text-base-content/80">
         You&apos;re using the free random generator.{' '}
-        <span className="text-base-content/60">
+        <span className="text-base-content/70">
           Sign in for AI-enhanced results tailored to your prompts.
         </span>
       </p>

@@ -276,7 +276,7 @@ const ActiveEncounterTableContent: React.FC<
                 ))}
               </div>
             ) : (
-              <div className="text-sm text-gray-500 italic mt-1">
+              <div className="text-sm text-base-content/70 italic mt-1">
                 {deadCharacters.length} characters are in the dead pool
               </div>
             )}
@@ -292,7 +292,7 @@ const ActiveEncounterTableContent: React.FC<
           {statPanelMonster ? (
             <>
               {statPanelCharacterId === currentCharacterId && (
-                <span className="badge badge-outline badge-primary badge-sm mb-2">
+                <span className="badge badge-primary badge-sm mb-2">
                   Current Turn
                 </span>
               )}
@@ -303,7 +303,7 @@ const ActiveEncounterTableContent: React.FC<
               />
             </>
           ) : (
-            <p className="text-sm text-base-content text-opacity-60">
+            <p className="text-sm text-base-content/70">
               A monster&apos;s stat block shows here on its turn. Use View Stats
               on any row to look at another one.
             </p>

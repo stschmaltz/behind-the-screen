@@ -84,7 +84,7 @@ export const CharacterInfo: React.FC<CharacterInfoProps> = ({
         <span>{name}</span>
       )}
       {isCurrentTurn && (
-        <span className="badge badge-outline badge-primary whitespace-nowrap">
+        <span className="badge badge-primary whitespace-nowrap">
           Current Turn
         </span>
       )}

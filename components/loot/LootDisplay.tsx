@@ -41,7 +41,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
                 <p className="text-2xl font-semibold text-primary">
                   Generating loot...
                 </p>
-                <p className="text-base text-base-content/60">
+                <p className="text-base text-base-content/70">
                   Searching for treasures worthy of your adventure
                 </p>
               </div>
@@ -63,7 +63,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center space-y-4">
               <EmptyLootIcon className="w-20 h-20 mx-auto text-base-300" />
-              <p className="text-xl text-base-content/60">
+              <p className="text-xl text-base-content/70">
                 Fill in the parameters and generate your loot!
               </p>
             </div>
@@ -87,7 +87,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
 
   const getCoinColor = (coinString: string): string => {
     if (coinString.includes('cp')) return 'text-amber-600';
-    if (coinString.includes('sp')) return 'text-gray-400';
+    if (coinString.includes('sp')) return 'text-base-content/70';
     if (coinString.includes('ep')) return 'text-blue-300';
     if (coinString.includes('gp')) return 'text-yellow-400';
     if (coinString.includes('pp')) return 'text-blue-500';
@@ -177,7 +177,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
                 <div key={index} className="pb-1">
                   <div className="flex items-start gap-3">
                     <div className="flex-grow">
-                      <span className="font-semibold mr-2 text-base-content/60">
+                      <span className="font-semibold mr-2 text-base-content/70">
                         {index + 1}.
                       </span>
                       <span className="font-medium">{entry.item}</span>
@@ -215,7 +215,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
                     </div>
                   )}
                   {entry.note && (
-                    <div className="text-sm italic mt-2 text-base-content/60 ml-7">
+                    <div className="text-sm italic mt-2 text-base-content/70 ml-7">
                       {entry.note}
                     </div>
                   )}

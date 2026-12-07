@@ -79,7 +79,7 @@ const MonsterStatBlock: React.FC<Props> = ({
             {displayName ?? monster.name}
           </h2>
           {monster.meta && (
-            <p className="italic text-gray-500">{monster.meta}</p>
+            <p className="italic text-base-content/70">{monster.meta}</p>
           )}
 
           <div className={`grid grid-cols-2 gap-2 ${sectionClass}`}>
