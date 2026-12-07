@@ -11,9 +11,9 @@ import { setThemeMutation } from '../data/graphql/snippets/user-preferences';
 import { logger } from '../lib/logger';
 import {
   applyThemeChoice,
+  isDarkChoice,
   normalizeThemeChoice,
   onSystemSchemeChange,
-  resolveTheme,
   systemPrefersDark,
   THEME_STORAGE_KEY,
   ThemeChoice,
@@ -35,7 +35,7 @@ const getInitialTheme = (): ThemeChoice => {
 };
 
 const isDark = (theme: ThemeChoice): boolean =>
-  resolveTheme(theme, systemPrefersDark()) === 'dark';
+  isDarkChoice(theme, systemPrefersDark());
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeChoice>(getInitialTheme);

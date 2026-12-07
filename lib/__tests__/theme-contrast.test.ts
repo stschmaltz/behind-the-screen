@@ -1,4 +1,5 @@
 import * as themes from '../../styles/themes';
+import { THEMES } from '../themes';
 
 type Rgb = [number, number, number];
 type Palette = Record<string, string>;
@@ -41,10 +42,12 @@ const tokens = [
   'error',
 ];
 
-const palettes: [string, Palette][] = [
-  ['light', themes.light],
-  ['dark', themes.dark],
-];
+const paletteByName: Record<string, Palette> = themes;
+
+const palettes: [string, Palette][] = THEMES.map((theme) => [
+  theme.id,
+  paletteByName[theme.id],
+]);
 
 describe.each(palettes)('%s theme', (_name, palette) => {
   const colour = (token: string): Rgb => toRgb(palette[token]);

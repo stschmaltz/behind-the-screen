@@ -1,15 +1,27 @@
 export const THEME_STORAGE_KEY = 'dme-theme';
 
-export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
+export const BASIC_THEMES = [
+  { id: 'light', label: 'Light', dark: false },
+  { id: 'dark', label: 'Dark', dark: true },
+] as const;
 
-export type ThemeChoice = (typeof THEME_CHOICES)[number];
-export type ResolvedTheme = Exclude<ThemeChoice, 'system'>;
+export const FANTASY_THEMES = [
+  { id: 'parchment', label: 'Parchment', dark: false },
+  { id: 'glade', label: 'Glade', dark: false },
+  { id: 'tavern', label: 'Tavern', dark: true },
+  { id: 'dungeon', label: 'Dungeon', dark: true },
+  { id: 'dragonfire', label: 'Dragonfire', dark: true },
+] as const;
 
-export const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: 'System',
-  light: 'Light',
-  dark: 'Dark',
-};
+export const THEMES = [...BASIC_THEMES, ...FANTASY_THEMES];
+
+export type ThemeId = (typeof THEMES)[number]['id'];
+export type ThemeChoice = 'system' | ThemeId;
+
+const THEME_IDS: string[] = THEMES.map((theme) => theme.id);
+
+const isThemeId = (value: string): value is ThemeId =>
+  THEME_IDS.includes(value);
 
 export const RETIRED_DARK_THEMES = [
   'aqua',
@@ -51,21 +63,21 @@ export const FORMER_DEFAULT_THEME = 'cupcake';
 export const normalizeThemeChoice = (
   stored: string | null | undefined,
 ): ThemeChoice => {
-  if (stored === 'light' || stored === 'dark') return stored;
   if (!stored || stored === FORMER_DEFAULT_THEME) return 'system';
+  if (isThemeId(stored)) return stored;
   if (RETIRED_DARK_THEMES.includes(stored)) return 'dark';
   if (RETIRED_LIGHT_THEMES.includes(stored)) return 'light';
 
   return 'system';
 };
 
-export const resolveTheme = (
+export const isDarkChoice = (
   choice: ThemeChoice,
   prefersDark: boolean,
-): ResolvedTheme => {
-  if (choice !== 'system') return choice;
+): boolean => {
+  if (choice === 'system') return prefersDark;
 
-  return prefersDark ? 'dark' : 'light';
+  return THEMES.some((theme) => theme.id === choice && theme.dark);
 };
 
 const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
@@ -100,4 +112,4 @@ export const applyThemeChoice = (
   root.setAttribute('data-theme', choice);
 };
 
-export const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var d=${JSON.stringify(RETIRED_DARK_THEMES)};var l=${JSON.stringify(RETIRED_LIGHT_THEMES)};var c=t==='light'||t==='dark'?t:d.indexOf(t)>-1?'dark':l.indexOf(t)>-1?'light':'';if(c)document.documentElement.setAttribute('data-theme',c);}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var k=${JSON.stringify(THEME_IDS)};var d=${JSON.stringify(RETIRED_DARK_THEMES)};var l=${JSON.stringify(RETIRED_LIGHT_THEMES)};var c=k.indexOf(t)>-1?t:d.indexOf(t)>-1?'dark':l.indexOf(t)>-1?'light':'';if(c)document.documentElement.setAttribute('data-theme',c);}catch(e){}})();`;

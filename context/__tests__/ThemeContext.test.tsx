@@ -23,6 +23,7 @@ const Probe = () => {
     <>
       <output>{theme}</output>
       <button onClick={() => setTheme('dark')}>Go dark</button>
+      <button onClick={() => setTheme('parchment')}>Go parchment</button>
       <button onClick={() => setTheme('system')}>Follow device</button>
     </>
   );
@@ -135,6 +136,19 @@ describe('ThemeProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Go dark' }));
 
     expect(device.listeners.size).toBe(0);
+  });
+
+  it('applies and reports a fantasy theme like any other', async () => {
+    renderProbe();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Go parchment' }));
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'parchment');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('parchment');
+    expect(posthog.capture).toHaveBeenCalledWith('theme_changed', {
+      new_theme: 'parchment',
+      is_dark: false,
+    });
   });
 
   it('clears the explicit theme when switching back to the device setting', async () => {

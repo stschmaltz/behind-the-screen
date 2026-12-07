@@ -23,7 +23,9 @@ module.exports = {
   },
   plugins: [require('daisyui')], // add daisyUI as a plugin
   daisyui: {
-    themes: [{ light: themes.light }, { dark: themes.dark }],
+    themes: Object.entries(themes).map(([name, palette]) => ({
+      [name]: palette,
+    })),
     darkTheme: 'dark',
   },
   darkMode: 'class',
