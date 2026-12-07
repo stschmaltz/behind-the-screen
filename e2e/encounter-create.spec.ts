@@ -127,4 +127,39 @@ test.describe('creating an encounter', () => {
     await expect(page).toHaveURL(/\/encounters\/new\/?\?/);
     await expect(adventureSelect(page)).toHaveValue(olderAdventureId);
   });
+
+  test('changing campaign in the address drops the previous campaign’s adventure', async ({
+    page,
+    api,
+    seed,
+  }) => {
+    const stamp = Date.now().toString(16);
+    const otherCampaignId = await api.createCampaign(`E2E Other ${stamp}`);
+    const otherAdventureId = await api.createAdventure(
+      otherCampaignId,
+      `Other ${stamp}`,
+    );
+    const encounterName = `E2E switched campaign ${stamp}`;
+
+    await page.goto(`/encounters/new/?campaignId=${otherCampaignId}`);
+    await expect(adventureSelect(page)).toHaveValue(otherAdventureId);
+
+    await page.evaluate((campaignId) => {
+      const { next } = window as unknown as {
+        next: { router: { push: (url: string) => Promise<boolean> } };
+      };
+
+      return next.router.push(`/encounters/new/?campaignId=${campaignId}`);
+    }, seed.campaignId);
+    await expect(adventureSelect(page)).toHaveValue(seed.adventureId);
+
+    await fillEncounter(page, encounterName);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/encounters\/?\?.*newEncounterCreated/);
+    const saved = (await api.owned()).allEncounters.find(
+      (encounter) => encounter.name === encounterName,
+    );
+    expect(saved?.adventureId).toBe(seed.adventureId);
+  });
 });

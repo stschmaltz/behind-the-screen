@@ -1,6 +1,6 @@
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import posthog from 'posthog-js';
 import NewEnemiesSection from './NewEnemiesSection';
@@ -75,6 +75,7 @@ const NewEncounterPage: NextPage = () => {
   const [pendingAdventureName, setPendingAdventureName] = useState('');
   const [isCreatingAdventure, setIsCreatingAdventure] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const appliedCampaignId = useRef<string | undefined>(undefined);
 
   useUnsavedChangesWarning(hasUnsavedChanges);
 
@@ -83,7 +84,14 @@ const NewEncounterPage: NextPage = () => {
     const queryAdventureId = router.query.adventureId as string | undefined;
 
     const campaignToSet = queryCampaignId ?? activeCampaignId;
-    if (campaignToSet) setCampaignId(campaignToSet);
+    if (campaignToSet) {
+      const hasCampaignChanged =
+        !!appliedCampaignId.current &&
+        appliedCampaignId.current !== campaignToSet;
+      appliedCampaignId.current = campaignToSet;
+      setCampaignId(campaignToSet);
+      if (hasCampaignChanged) setAdventureId(undefined);
+    }
 
     if (queryAdventureId) setAdventureId(queryAdventureId);
   }, [router.query, activeCampaignId]);
