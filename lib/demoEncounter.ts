@@ -139,12 +139,34 @@ const hasId = (value: unknown): boolean =>
   value !== null &&
   typeof (value as { _id?: unknown })._id === 'string';
 
-const isCombatant = (value: unknown): boolean =>
-  hasId(value) &&
-  typeof (value as { name?: unknown }).name === 'string' &&
-  ['player', 'enemy', 'npc'].includes(
-    String((value as { type?: unknown }).type),
+const isOptionalNumber = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  (typeof value === 'number' && Number.isFinite(value));
+
+const COMBATANT_NUMBER_FIELDS = [
+  'currentHP',
+  'maxHP',
+  'tempHP',
+  'initiative',
+  'armorClass',
+] as const;
+
+const isCombatant = (value: unknown): boolean => {
+  if (!hasId(value)) return false;
+  const combatant = value as Record<string, unknown>;
+
+  return (
+    typeof combatant.name === 'string' &&
+    ['player', 'enemy', 'npc'].includes(String(combatant.type)) &&
+    COMBATANT_NUMBER_FIELDS.every((field) =>
+      isOptionalNumber(combatant[field]),
+    ) &&
+    (combatant.conditions === undefined ||
+      combatant.conditions === null ||
+      Array.isArray(combatant.conditions))
   );
+};
 
 export const parseStoredDemoEncounter = (
   raw: string | null,
@@ -166,6 +188,8 @@ export const parseStoredDemoEncounter = (
         !(Array.isArray(parsed.npcs) && parsed.npcs.every(hasId))) ||
       typeof parsed.name !== 'string' ||
       typeof parsed.campaignId !== 'string' ||
+      !isOptionalNumber(parsed.currentRound) ||
+      !isOptionalNumber(parsed.currentTurn) ||
       !['active', 'inactive', 'completed'].includes(String(parsed.status))
     ) {
       return null;

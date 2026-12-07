@@ -87,6 +87,18 @@ describe('parseStoredDemoEncounter with damaged data', () => {
     expect(parseStoredDemoEncounter(stored({ players: [{}] }))).toBeNull();
   });
 
+  it('ignores combat numbers that were saved as text', () => {
+    const encounter = buildDemoEncounter(library()) as Encounter;
+    const [first, ...rest] = encounter.initiativeOrder;
+
+    expect(
+      parseStoredDemoEncounter(
+        stored({ initiativeOrder: [{ ...first, currentHP: '5' }, ...rest] }),
+      ),
+    ).toBeNull();
+    expect(parseStoredDemoEncounter(stored({ currentTurn: '2' }))).toBeNull();
+  });
+
   it('ignores an encounter without a campaign', () => {
     expect(
       parseStoredDemoEncounter(stored({ campaignId: undefined })),

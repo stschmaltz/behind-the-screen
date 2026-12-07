@@ -94,7 +94,8 @@ const MonsterCombobox: React.FC<MonsterComboboxProps> = ({
 
   const handleInputBlur = () => {
     setTimeout(() => {
-      if (!valueRef.current) {
+      const isStillTyping = document.activeElement === inputRef.current;
+      if (!valueRef.current && !isStillTyping) {
         setSearchTerm('');
       }
     }, 200);

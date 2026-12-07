@@ -61,4 +61,20 @@ describe('MonsterCombobox', () => {
 
     expect(input).toHaveValue('');
   });
+
+  it('keeps a search typed straight after coming back to the box', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(<Harness />);
+    const input = screen.getByPlaceholderText('Search monsters');
+
+    await user.click(input);
+    await user.tab();
+    await user.click(input);
+    await user.type(input, 'gob');
+    act(() => {
+      jest.advanceTimersByTime(500);
+    });
+
+    expect(input).toHaveValue('gob');
+  });
 });
