@@ -14,7 +14,6 @@ interface Props {
   compact?: boolean;
 }
 
-const FALLBACK_IMAGE = '/default-avatar.svg';
 const ABILITIES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const;
 const REFERENCE_ROWS: Array<[keyof MonsterReference, string]> = [
   ['savingThrows', 'Saving Throws'],
@@ -40,18 +39,16 @@ const MonsterStatBlock: React.FC<Props> = ({
   displayName,
   compact = false,
 }) => {
-  const [imgSrc, setImgSrc] = useState(monster.img_url);
-  const [imgError, setImgError] = useState(false);
+  const [failedImgSrc, setFailedImgSrc] = useState<string | undefined>();
+  const imgSrc =
+    monster.img_url && monster.img_url !== failedImgSrc
+      ? monster.img_url
+      : undefined;
   const { spells } = useSpells();
   const { popoverSpell, setPopoverSpell, handleSpellClick } =
     useSpellPopover(spells);
   const reference = useMonsterReference(monster);
   const referenceRows = REFERENCE_ROWS.filter(([field]) => reference?.[field]);
-
-  useEffect(() => {
-    setImgSrc(monster.img_url);
-    setImgError(false);
-  }, [monster.img_url]);
 
   useEffect(() => {
     setPopoverSpell(null);
@@ -108,18 +105,13 @@ const MonsterStatBlock: React.FC<Props> = ({
           <div className="w-full md:w-1/3">
             <Image
               key={imgSrc}
-              src={imgError ? FALLBACK_IMAGE : imgSrc}
+              src={imgSrc}
               alt={monster.name}
               width={300}
               height={200}
               className="rounded-lg w-full object-cover"
               unoptimized={!imgSrc.startsWith('/')}
-              onError={() => {
-                if (imgSrc !== FALLBACK_IMAGE) {
-                  setImgError(true);
-                  setImgSrc(FALLBACK_IMAGE);
-                }
-              }}
+              onError={() => setFailedImgSrc(imgSrc)}
               priority
             />
           </div>

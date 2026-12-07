@@ -32,6 +32,8 @@ const MonsterCombobox: React.FC<MonsterComboboxProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const userClickedRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
 
   const parentDialog = useMemo(() => findParentDialog(dropdownRef.current), []);
 
@@ -92,7 +94,8 @@ const MonsterCombobox: React.FC<MonsterComboboxProps> = ({
 
   const handleInputBlur = () => {
     setTimeout(() => {
-      if (!value && searchTerm) {
+      const isStillTyping = document.activeElement === inputRef.current;
+      if (!valueRef.current && !isStillTyping) {
         setSearchTerm('');
       }
     }, 200);

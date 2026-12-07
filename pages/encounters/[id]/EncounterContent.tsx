@@ -261,7 +261,11 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
         onClose={() => setIsFinishModalOpen(false)}
         onConfirm={handleFinishEncounter}
         title="Finish Encounter?"
-        message={`This ends combat for "${encounter.name}" in round ${encounter.currentRound ?? 1} and moves it to your completed encounters.`}
+        message={
+          isDemo
+            ? `This ends the demo combat in round ${encounter.currentRound ?? 1}. You can run it again afterwards.`
+            : `This ends combat for "${encounter.name}" in round ${encounter.currentRound ?? 1} and moves it to your completed encounters.`
+        }
         isProcessing={isFinishingEncounter}
         confirmLabel="Finish Encounter"
         confirmClassName="btn-success"

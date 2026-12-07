@@ -5,6 +5,7 @@ import React, {
   useState,
   useCallback,
   useMemo,
+  useRef,
 } from 'react';
 import { Encounter, NewEncounterTemplate } from '../types/encounters';
 import {
@@ -12,6 +13,7 @@ import {
   SaveResult,
   useManageEncounter,
 } from '../hooks/encounter/use-manage-encounter';
+import { logger } from '../lib/logger';
 
 interface EncounterContextProps {
   encounter: Encounter;
@@ -59,6 +61,8 @@ export const EncounterProvider: React.FC<EncounterProviderProps> = ({
   onLeave,
 }) => {
   const [encounter, setEncounter] = useState<Encounter>(initialEncounter);
+  const descriptionRef = useRef(encounter.description);
+  descriptionRef.current = encounter.description;
   const manageEncounter = useManageEncounter();
   const originalHandleSave = storage?.save ?? manageEncounter.handleSave;
   const deleteEncounter = storage?.remove ?? manageEncounter.deleteEncounter;
@@ -76,16 +80,21 @@ export const EncounterProvider: React.FC<EncounterProviderProps> = ({
 
   const updateEncounterDescription = useCallback(
     async (encounterId: string, newDescription: string) => {
+      const previousDescription = descriptionRef.current;
       setEncounter((prev) => ({ ...prev, description: newDescription }));
       try {
         await originalUpdateDescription(encounterId, newDescription);
       } catch (error) {
-        setEncounter(initialEncounter);
-        console.error('Failed to update description:', error);
+        setEncounter((prev) =>
+          prev.description === newDescription
+            ? { ...prev, description: previousDescription }
+            : prev,
+        );
+        logger.error('Failed to update description:', error);
         throw error;
       }
     },
-    [originalUpdateDescription, initialEncounter],
+    [originalUpdateDescription],
   );
 
   const contextValue = useMemo(
