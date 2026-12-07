@@ -13,6 +13,7 @@ import type {
 } from '../../generated/graphql';
 import { Campaign, NewCampaign } from '../../types/campaigns';
 import { logger } from '../../lib/logger';
+import { clearCache } from '../../lib/query-cache';
 import {
   getUserPreferencesQuery,
   setActiveCampaignMutation,
@@ -68,6 +69,7 @@ const useManageCampaign = () => {
         saveCampaignMutation,
         { input: mutationInput },
       );
+      clearCache();
       const savedCampaignId = result?.saveCampaign?._id;
 
       logger.info('Campaign saved successfully', {
@@ -93,6 +95,7 @@ const useManageCampaign = () => {
       await asyncFetch<DeleteCampaignMutation>(deleteCampaignMutation, {
         input: { id: campaignId },
       });
+      clearCache();
       const userPreferences = await asyncFetch<GetUserPreferencesQuery>(
         getUserPreferencesQuery,
       );

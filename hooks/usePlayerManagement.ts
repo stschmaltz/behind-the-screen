@@ -14,6 +14,7 @@ import type {
   UpdatePlayersMutation,
 } from '../generated/graphql';
 import { logger } from '../lib/logger';
+import { clearCache } from '../lib/query-cache';
 
 export interface PlayerManagementState {
   players: Player[];
@@ -77,6 +78,7 @@ export const usePlayerManagement = (
         },
       },
     );
+    clearCache();
     const newPlayer = response.createPlayer;
     if (!newPlayer || !newPlayer._id) return;
 
@@ -94,6 +96,7 @@ export const usePlayerManagement = (
     await asyncFetch<DeletePlayerMutation>(deletePlayerMutation, {
       id: playerId,
     });
+    clearCache();
     setState((prev) => ({
       ...prev,
       players: prev.players.filter((player) => player._id !== playerId),
@@ -113,6 +116,7 @@ export const usePlayerManagement = (
         levelUp,
       },
     });
+    clearCache();
 
     if (levelUp) {
       setState((prev) => ({
@@ -167,6 +171,7 @@ export const usePlayerManagement = (
       );
 
       if (response.updatePlayer) {
+        clearCache();
         setState((prev) => ({
           ...prev,
           players: prev.players.map((p) => {
