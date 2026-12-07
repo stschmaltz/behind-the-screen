@@ -27,6 +27,7 @@ Each test sits in a `__tests__/` directory beside the code it covers and is name
 | Toasts and form inputs    | `lib/__tests__/daisy-toast.test.tsx`, `components/ui/__tests__/FormInput.test.tsx`                   |
 | Analytics event filter    | `lib/__tests__/analytics-filter.test.ts`                                                             |
 | Query cache and sharing   | `lib/__tests__/query-cache.test.ts`, `hooks/__tests__/use-async-query.test.tsx`                      |
+| Cache cleared after saves | `use-manage-adventure.test.ts`, `use-manage-campaign.test.ts`, `usePlayerManagement.test.ts`         |
 
 Not covered by unit tests: resolvers, repositories, REST routes and most components. Check those by hand or in a browser.
 
