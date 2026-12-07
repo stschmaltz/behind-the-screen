@@ -213,4 +213,18 @@ describe('finishing an encounter', () => {
     await waitFor(() => expect(onLeave).toHaveBeenCalled());
     expect(save.mock.calls[0][0]).toMatchObject({ status: 'completed' });
   });
+
+  it('does not promise the demo a place in completed encounters', async () => {
+    const user = userEvent.setup();
+    renderContent();
+
+    await user.click(screen.getByRole('button', { name: 'Finish Encounter' }));
+
+    expect(
+      screen.getByText(/ends the demo combat in round 3/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/your completed encounters/),
+    ).not.toBeInTheDocument();
+  });
 });

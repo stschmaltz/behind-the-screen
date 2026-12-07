@@ -3,50 +3,27 @@ import { NextSeo } from 'next-seo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import posthog from 'posthog-js';
 import EncounterContent from './encounters/[id]/EncounterContent';
-import {
-  EncounterProvider,
-  EncounterStorage,
-} from '../context/EncounterContext';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { EncounterProvider } from '../context/EncounterContext';
 import {
   applyMonsterDataToEnemy,
   createEmptyEnemy,
-  MonsterData,
+  loadMonsterCatalog,
 } from '../hooks/use-monsters.hook';
 import {
   buildDemoEncounter,
   buildDemoPlayers,
+  createDemoStorage,
   DEMO_MONSTER_NAMES,
-  DEMO_STORAGE_KEY,
-  parseStoredDemoEncounter,
+  readStoredDemoEncounter,
+  writeStoredDemoEncounter,
 } from '../lib/demoEncounter';
 import { Encounter, EncounterCharacter } from '../types/encounters';
 
 const SIGN_UP_URL = '/api/auth/login?returnTo=%2Fencounters';
 
-const readStoredEncounter = (): Encounter | null => {
-  try {
-    return parseStoredDemoEncounter(localStorage.getItem(DEMO_STORAGE_KEY));
-  } catch {
-    return null;
-  }
-};
-
-const writeStoredEncounter = (encounter: Encounter | null) => {
-  try {
-    if (encounter) {
-      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(encounter));
-    } else {
-      localStorage.removeItem(DEMO_STORAGE_KEY);
-    }
-  } catch {
-    return;
-  }
-};
-
 const loadFreshEncounter = async (): Promise<Encounter> => {
-  const response = await fetch('/api/monsters');
-  if (!response.ok) throw new Error('Failed to load monsters');
-  const monsters = (await response.json()) as MonsterData[];
+  const { monsters } = await loadMonsterCatalog();
 
   const monstersByName: Record<string, EncounterCharacter | undefined> = {};
   DEMO_MONSTER_NAMES.forEach((name) => {
@@ -76,7 +53,7 @@ const DemoPage: NextPage = () => {
     setHasFailed(false);
     try {
       const fresh = await loadFreshEncounter();
-      writeStoredEncounter(null);
+      writeStoredDemoEncounter(null);
       setEncounter(fresh);
       setIsFinished(false);
       setVersion((v) => v + 1);
@@ -86,7 +63,7 @@ const DemoPage: NextPage = () => {
   }, []);
 
   useEffect(() => {
-    const stored = readStoredEncounter();
+    const stored = readStoredDemoEncounter();
     if (stored && stored.status !== 'completed') {
       setEncounter(stored);
 
@@ -96,27 +73,20 @@ const DemoPage: NextPage = () => {
     startFresh();
   }, [startFresh]);
 
-  const storage = useMemo<EncounterStorage>(
-    () => ({
-      save: async (toSave) => {
-        writeStoredEncounter(toSave as Encounter);
-
-        return { success: true };
-      },
-      remove: async () => {
-        writeStoredEncounter(null);
-
-        return true;
-      },
-      updateDescription: async () => undefined,
-    }),
-    [],
+  const storage = useMemo(
+    () => (encounter ? createDemoStorage(encounter) : null),
+    [encounter],
   );
 
   const handleLeave = useCallback(() => {
     posthog.capture('demo_finished');
-    writeStoredEncounter(null);
+    writeStoredDemoEncounter(null);
     setIsFinished(true);
+  }, []);
+
+  const handleCrash = useCallback((error: Error) => {
+    posthog.captureException(error);
+    writeStoredDemoEncounter(null);
   }, []);
 
   const handleReset = () => {
@@ -179,7 +149,7 @@ const DemoPage: NextPage = () => {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={handleReset}
+                onClick={() => startFresh()}
               >
                 Try again
               </button>
@@ -197,7 +167,7 @@ const DemoPage: NextPage = () => {
           </div>
         )}
 
-        {isFinished && (
+        {!hasFailed && isFinished && (
           <div className="p-4">
             <div className="rounded-lg bg-base-100 p-8 text-center flex flex-col items-center gap-3">
               <h2 className="text-2xl font-bold">Encounter finished</h2>
@@ -227,16 +197,39 @@ const DemoPage: NextPage = () => {
           </div>
         )}
 
-        {!hasFailed && encounter && !isFinished && (
-          <EncounterProvider
+        {!hasFailed && encounter && storage && !isFinished && (
+          <ErrorBoundary
             key={version}
-            initialEncounter={encounter}
-            storage={storage}
-            isDemo
-            onLeave={handleLeave}
+            onError={handleCrash}
+            fallback={
+              <div className="p-4">
+                <div
+                  role="alert"
+                  className="rounded-lg bg-base-100 p-6 text-center"
+                >
+                  <p className="mb-3">
+                    The demo ran into a problem. Restart it to carry on.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => startFresh()}
+                  >
+                    Restart demo
+                  </button>
+                </div>
+              </div>
+            }
           >
-            <EncounterContent players={players} />
-          </EncounterProvider>
+            <EncounterProvider
+              initialEncounter={encounter}
+              storage={storage}
+              isDemo
+              onLeave={handleLeave}
+            >
+              <EncounterContent players={players} />
+            </EncounterProvider>
+          </ErrorBoundary>
         )}
       </div>
     </>
