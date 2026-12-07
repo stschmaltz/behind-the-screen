@@ -10,6 +10,7 @@ import type {
 } from '../../generated/graphql';
 import { Adventure, NewAdventure } from '../../types/adventures';
 import { logger } from '../../lib/logger';
+import { clearCache } from '../../lib/query-cache';
 import { TransformedAdventure } from './get-all-adventures';
 
 type AdventureUpdatePayload = Partial<
@@ -66,6 +67,7 @@ const useManageAdventure = () => {
         saveAdventureMutation,
         { input: mutationInput },
       );
+      clearCache();
       const savedAdventureId = result?.saveAdventure?._id;
 
       logger.info('Adventure saved successfully', {
@@ -91,6 +93,7 @@ const useManageAdventure = () => {
       await asyncFetch<DeleteAdventureMutation>(deleteAdventureMutation, {
         input: { id: adventureId },
       });
+      clearCache();
       logger.info('Adventure deleted successfully', { id: adventureId });
       setIsDeleting(false);
       return true;
