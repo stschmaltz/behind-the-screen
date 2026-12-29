@@ -11,14 +11,18 @@ interface Props {
   startingPlayers: Player[];
   campaignId?: string;
   buttonClassName?: string;
+  openRef?: React.Ref<(campaignId: string) => void>;
 }
 
 const PlayerManagementSection: React.FC<Props> = ({
   startingPlayers,
   campaignId,
   buttonClassName,
+  openRef,
 }) => {
-  const { closeModal, showModal } = useModal('player-management-modal');
+  const id = React.useId();
+  const dialogId = `player-management-modal-${id}`;
+  const { closeModal, showModal } = useModal(dialogId);
   const { campaigns = [], campaignsLoading } = useActiveCampaign();
 
   const {
@@ -36,6 +40,12 @@ const PlayerManagementSection: React.FC<Props> = ({
     setField,
   } = usePlayerManagement(startingPlayers, campaignId);
 
+  const openPlayerManagement = (targetCampaignId = campaignId) => {
+    if (targetCampaignId) setField('selectedCampaignId', targetCampaignId);
+    showModal();
+  };
+  React.useImperativeHandle(openRef, () => openPlayerManagement);
+
   const handleCreatePlayer = async () => {
     if (!newPlayerName || !selectedCampaignId) return;
 
@@ -52,14 +62,16 @@ const PlayerManagementSection: React.FC<Props> = ({
 
   return (
     <>
-      <Button
-        variant="secondary"
-        label="Manage Players"
-        onClick={() => showModal()}
-        className={buttonClassName}
-      />
+      {!openRef && (
+        <Button
+          variant="secondary"
+          label="Manage Players"
+          onClick={() => openPlayerManagement()}
+          className={buttonClassName}
+        />
+      )}
 
-      <dialog id="player-management-modal" className="modal">
+      <dialog id={dialogId} className="modal">
         <div className="modal-box max-w-3xl">
           <h3 className="font-bold text-lg mb-4">Player Management</h3>
 
@@ -67,11 +79,11 @@ const PlayerManagementSection: React.FC<Props> = ({
             <div className="form-control w-full md:w-72">
               {campaignsLoaded && (
                 <div className="form-control w-full">
-                  <label htmlFor="campaign-select" className="label">
+                  <label htmlFor={`campaign-select-${id}`} className="label">
                     <span className="label-text">Campaign</span>
                   </label>
                   <select
-                    id="campaign-select"
+                    id={`campaign-select-${id}`}
                     className="select select-bordered w-full"
                     value={selectedCampaignId || ''}
                     onChange={(e) =>
@@ -93,7 +105,7 @@ const PlayerManagementSection: React.FC<Props> = ({
             <div className="flex flex-col md:flex-row gap-4 mb-4 ">
               <div className="form-control flex-1">
                 <FormInput
-                  id="player-name"
+                  id={`player-name-${id}`}
                   label="Player Name"
                   placeholder="Enter player name"
                   value={newPlayerName}
@@ -103,7 +115,7 @@ const PlayerManagementSection: React.FC<Props> = ({
 
               <div className="form-control w-full md:w-16 ">
                 <FormInput
-                  id="player-level"
+                  id={`player-level-${id}`}
                   label="Level"
                   type="number"
                   placeholder="1"
@@ -118,7 +130,7 @@ const PlayerManagementSection: React.FC<Props> = ({
 
               <div className="form-control w-full md:w-24">
                 <FormInput
-                  id="player-ac"
+                  id={`player-ac-${id}`}
                   label="AC (Optional)"
                   type="number"
                   placeholder="AC"
@@ -134,7 +146,7 @@ const PlayerManagementSection: React.FC<Props> = ({
 
               <div className="form-control w-full md:w-24">
                 <FormInput
-                  id="player-hp"
+                  id={`player-hp-${id}`}
                   label="HP (Optional)"
                   type="number"
                   placeholder="HP"
@@ -165,7 +177,7 @@ const PlayerManagementSection: React.FC<Props> = ({
                 <div className="flex items-end gap-4">
                   <div className="form-control">
                     <FormInput
-                      id="bulk-level"
+                      id={`bulk-level-${id}`}
                       label="Set Level For All"
                       type="number"
                       placeholder="New level"

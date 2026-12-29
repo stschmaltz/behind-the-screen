@@ -1,8 +1,7 @@
-export {};
+import type { Workbox } from 'workbox-window';
 
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    workbox: any;
+    workbox?: Workbox;
   }
 }

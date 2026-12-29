@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { EncounterCharacter } from '../../../types/encounters';
 import CloseButton from '../../../components/ui/CloseButton';
 import MonsterStatBlock from '../../../components/encounter/MonsterStatBlock';
+import { closeDialog, showDialog } from '../../../hooks/use-modal';
 
 interface Props {
   monster?: EncounterCharacter;
@@ -11,40 +12,30 @@ interface Props {
 
 const MonsterDetailModal: React.FC<Props> = ({ monster, isOpen, onClose }) => {
   const modalRef = useRef<HTMLDialogElement>(null);
+  const shouldOpen = isOpen && !!monster;
 
   useEffect(() => {
-    const modalElement = modalRef.current;
-    if (modalElement) {
-      if (isOpen) {
-        modalElement.showModal();
-      } else {
-        modalElement.close();
-      }
+    if (shouldOpen) {
+      showDialog(modalRef.current);
+    } else {
+      closeDialog(modalRef.current);
     }
-  }, [isOpen]);
-
-  useEffect(() => {
-    const modalElement = modalRef.current;
-    const handleDialogClose = () => {
-      if (isOpen) {
-        onClose();
-      }
-    };
-    modalElement?.addEventListener('close', handleDialogClose);
-
-    return () => modalElement?.removeEventListener('close', handleDialogClose);
-  }, [isOpen, onClose]);
+  }, [shouldOpen]);
 
   if (!monster) return null;
 
   return (
-    <dialog className="modal" ref={modalRef}>
+    <dialog
+      className="modal"
+      ref={modalRef}
+      onClose={isOpen ? onClose : undefined}
+    >
       <div className="modal-box max-w-4xl">
         <CloseButton onClick={onClose} />
         {isOpen && <MonsterStatBlock monster={monster} />}
       </div>
       <form method="dialog" className="modal-backdrop">
-        <button onClick={onClose}>close</button>
+        <button>close</button>
       </form>
     </dialog>
   );
