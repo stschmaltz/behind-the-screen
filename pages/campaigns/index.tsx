@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { NextPage } from 'next';
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useMemo, useRef, useState } from 'react';
 import { getAllCampaigns } from '../../hooks/campaign/get-all-campaigns';
 import { useManageCampaign } from '../../hooks/campaign/use-manage-campaign';
 import { logger } from '../../lib/logger';
 import PlayerManagementSection from '../encounters/PlayerManagementSection';
+import { Button } from '../../components/ui/Button';
 import { getAllPlayers } from '../../hooks/get-all-players.hook';
 
 const ConfirmationModal = ({
@@ -44,7 +45,8 @@ const CampaignsPage: NextPage = () => {
   const { campaigns, loading, refresh: refreshCampaigns } = getAllCampaigns();
   const { handleSave, deleteCampaign, isSaving, isDeleting } =
     useManageCampaign();
-  const { players, loading: _playersLoading } = getAllPlayers();
+  const { players } = getAllPlayers();
+  const openPlayers = useRef<(campaignId: string) => void>(null);
 
   const [renamingCampaignId, setRenamingCampaignId] = useState<string | null>(
     null,
@@ -265,10 +267,11 @@ const CampaignsPage: NextPage = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 items-center">
-                      <PlayerManagementSection
-                        startingPlayers={players ?? []}
-                        campaignId={campaign._id}
-                        buttonClassName="btn-xs btn-ghost"
+                      <Button
+                        label="Manage Players"
+                        variant="secondary"
+                        className="btn-xs btn-ghost"
+                        onClick={() => openPlayers.current?.(campaign._id)}
                       />
                       <Link
                         href={`/campaigns/${campaign._id}`}
@@ -283,6 +286,10 @@ const CampaignsPage: NextPage = () => {
             })}
           </div>
         ))}
+      <PlayerManagementSection
+        startingPlayers={players}
+        openRef={openPlayers}
+      />
       <ConfirmationModal
         isOpen={!!campaignToDelete}
         onClose={handleDeleteCancel}
