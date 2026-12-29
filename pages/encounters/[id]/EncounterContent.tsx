@@ -6,7 +6,6 @@ import InactiveEncounterTable from './InactiveEncounter/InactiveEncounterTable';
 import { useEncounterContext } from '../../../context/EncounterContext';
 import type { Player } from '../../../generated/graphql';
 import { Button } from '../../../components/ui/Button';
-import { useModal } from '../../../hooks/use-modal';
 import ConfirmationModal from '../../../components/modals/ConfirmationModal';
 import DescriptionDisplay from '../../../components/DescriptionDisplay';
 import EncounterDifficultyBadge from '../../../components/EncounterDifficultyBadge';
@@ -39,11 +38,7 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
   };
 
   const [draftName, setDraftName] = useState(encounter.name);
-  const { showModal: showDeleteModal, closeModal: closeDeleteModal } = useModal(
-    'delete-encounter-modal',
-  );
-  const [isDeleteModalActuallyOpen, setIsDeleteModalActuallyOpen] =
-    useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isFinishingEncounter, setIsFinishingEncounter] = useState(false);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -57,20 +52,10 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
     return <div>Loading encounter details...</div>;
   }
 
-  const openDeleteModalAndSetState = () => {
-    showDeleteModal();
-    setIsDeleteModalActuallyOpen(true);
-  };
-
-  const closeDeleteModalAndSetState = () => {
-    closeDeleteModal();
-    setIsDeleteModalActuallyOpen(false);
-  };
-
   const handleDeleteConfirm = async () => {
     setIsDeleting(true);
     const result = await deleteEncounter(encounter._id);
-    closeDeleteModalAndSetState();
+    setIsDeleteModalOpen(false);
     setIsDeleting(false);
     if (result) {
       // Track encounter deleted event
@@ -219,7 +204,7 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
                 {!isDemo && (
                   <Button
                     label="Delete Encounter"
-                    onClick={openDeleteModalAndSetState}
+                    onClick={() => setIsDeleteModalOpen(true)}
                     variant="error"
                     className="btn-sm flex-1 w-auto min-w-[9rem]"
                     disabled={isSaving || isFinishingEncounter || isDeleting}
@@ -249,8 +234,8 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
       </div>
 
       <ConfirmationModal
-        isOpen={isDeleteModalActuallyOpen}
-        onClose={closeDeleteModalAndSetState}
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
         title="Delete Encounter?"
         message={`Are you sure you want to delete the encounter "${encounter.name}"? This action cannot be undone.`}

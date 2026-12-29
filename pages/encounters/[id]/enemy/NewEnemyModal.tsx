@@ -5,7 +5,7 @@ import BasicEnemyForm from './BasicEnemyForm';
 import AdvancedEnemyForm from './AdvancedEnemyForm';
 import { Button } from '../../../../components/ui/Button';
 import { EncounterCharacter } from '../../../../types/encounters';
-import { useModal } from '../../../../hooks/use-modal';
+import { closeDialog, showDialog } from '../../../../hooks/use-modal';
 import { generateMongoId } from '../../../../lib/mongo';
 
 interface Props {
@@ -65,22 +65,6 @@ const NewEnemyModal: React.FC<Props> = ({
   );
 
   const modalRef = useRef<HTMLDialogElement>(null);
-  const defaultModal = useModal('new-enemy-modal');
-
-  const showModal = () => {
-    const activeElement = document.activeElement;
-    modalRef.current?.showModal();
-
-    if (activeElement instanceof HTMLElement) {
-      setTimeout(() => {
-        activeElement.focus();
-      }, 50);
-    }
-  };
-
-  const closeModal = () => {
-    defaultModal.closeModal();
-  };
 
   const handleStatUpdate = (enemy: EncounterCharacter) => {
     setNewEnemy(enemy);
@@ -141,7 +125,7 @@ const NewEnemyModal: React.FC<Props> = ({
     setInitiative('');
     setIsAdvancedOpen(false);
     setValidationError('');
-    closeModal();
+    closeDialog(modalRef.current);
   };
 
   return (
@@ -149,7 +133,7 @@ const NewEnemyModal: React.FC<Props> = ({
       <Button
         variant={buttonVariant}
         label="Add Enemy/NPC"
-        onClick={showModal}
+        onClick={() => showDialog(modalRef.current)}
         className={className}
       />
       <dialog ref={modalRef} className="modal" id="new-enemy-modal">

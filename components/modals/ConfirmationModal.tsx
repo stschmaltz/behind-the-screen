@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { closeDialog, showDialog } from '../../hooks/use-modal';
 
 const ConfirmationModal = ({
   isOpen,
@@ -24,11 +25,9 @@ const ConfirmationModal = ({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!isOpen || !dialog) return;
-    if (!dialog.open) dialog.showModal?.();
+    showDialog(dialog);
 
-    return () => {
-      if (dialog.open) dialog.close?.();
-    };
+    return () => closeDialog(dialog);
   }, [isOpen]);
 
   if (!isOpen) return null;

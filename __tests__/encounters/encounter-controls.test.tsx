@@ -137,7 +137,7 @@ describe('add players modal', () => {
   });
 });
 
-describe('finishing an encounter', () => {
+describe('encounter confirmations', () => {
   const encounter = {
     _id: '507f1f77bcf86cd799439011',
     userId: 'user-1',
@@ -154,26 +154,45 @@ describe('finishing an encounter', () => {
     createdAt: new Date('2024-01-01'),
   } as unknown as Encounter;
 
-  const renderContent = () => {
+  const renderContent = (isDemo = true) => {
     const save = jest.fn().mockResolvedValue({ success: true });
+    const remove = jest.fn().mockResolvedValue(true);
     const onLeave = jest.fn();
     render(
       <EncounterProvider
         initialEncounter={encounter}
         storage={{
           save,
-          remove: jest.fn(),
+          remove,
           updateDescription: jest.fn(),
         }}
-        isDemo
+        isDemo={isDemo}
         onLeave={onLeave}
       >
         <EncounterContent players={[]} />
       </EncounterProvider>,
     );
 
-    return { save, onLeave };
+    return { save, remove, onLeave };
   };
+
+  it('uses only the mounted confirmation for cancel and delete', async () => {
+    const user = userEvent.setup();
+    const { remove, onLeave } = renderContent(false);
+    const trigger = screen.getByRole('button', { name: 'Delete Encounter' });
+    await user.click(trigger);
+    const dialog = screen.getByText('Delete Encounter?').closest('dialog')!;
+    await user.click(within(dialog).getByText('Cancel'));
+    expect(dialog).not.toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
+    expect(onLeave).not.toHaveBeenCalled();
+
+    await user.click(trigger);
+    await user.click(screen.getByText('Confirm Delete'));
+    await waitFor(() => expect(onLeave).toHaveBeenCalledTimes(1));
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledWith(encounter._id);
+  });
 
   it('asks before ending combat and keeps the fight on cancel', async () => {
     const user = userEvent.setup();
