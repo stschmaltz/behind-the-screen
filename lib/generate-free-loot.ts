@@ -109,7 +109,7 @@ export function generateFreeLoot(
     item: 'Coins',
     description: 'Currency found on the creature or in the area',
     note: '',
-    source: 'random',
+    source: 'free',
     rarity: 'common',
   });
 
@@ -143,7 +143,7 @@ export function generateFreeLoot(
       item,
       description,
       note: category,
-      source: 'random',
+      source: 'free',
       rarity: 'common',
     });
   }

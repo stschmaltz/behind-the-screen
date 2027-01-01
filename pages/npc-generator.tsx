@@ -1,5 +1,5 @@
 import { NextPage } from 'next';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import Link from 'next/link';
 import posthog from 'posthog-js';
@@ -74,7 +74,7 @@ const DEFAULT_FORM_VALUES: NpcFormValues = {
 const STEPS = [
   {
     title: 'Pick what matters',
-    body: 'Choose a race, gender, occupation or setting, or leave everything blank for a fully random character.',
+    body: 'Choose a race, gender or occupation, or leave everything blank for a fully random character.',
   },
   {
     title: 'Generate',
@@ -143,6 +143,14 @@ const NpcGeneratorPage: NextPage = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isFormCollapsed, setIsFormCollapsed] = useState(false);
+
+  const formRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isFormCollapsed) {
+      formRef.current?.querySelector('button')?.focus({ preventScroll: true });
+      formRef.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [isFormCollapsed]);
 
   // Hooks
   const { history, addEntry, removeEntry, clearHistory } = useNpcHistory();
@@ -242,6 +250,7 @@ const NpcGeneratorPage: NextPage = () => {
           occupation,
           includeSecret,
           includeBackground,
+          gender,
         );
       }
 
@@ -254,19 +263,19 @@ const NpcGeneratorPage: NextPage = () => {
         has_gender: !!gender,
         has_race: !!race,
         has_occupation: !!occupation,
-        has_context: !!context,
+        has_context: aiEnabled && !!context,
         include_secret: includeSecret,
         include_background: includeBackground,
         is_using_ai_features: isUsingAiFeatures,
       });
 
       addEntry({
-        gender: aiEnabled ? gender : '',
-        race: aiEnabled ? race : '',
-        occupation: aiEnabled ? occupation : '',
+        gender,
+        race,
+        occupation,
         context: aiEnabled ? context : '',
-        includeSecret: aiEnabled ? includeSecret : false,
-        includeBackground: aiEnabled ? includeBackground : false,
+        includeSecret,
+        includeBackground,
         npc: generatedNpc,
       });
       setIsFormCollapsed(true);
@@ -280,7 +289,14 @@ const NpcGeneratorPage: NextPage = () => {
   };
 
   // Collapsed form summary
-  const formSummary = `${formValues.race || 'Random'} ${formValues.occupation || 'Random'}${formValues.context ? ` • ${formValues.context}` : ''}${formValues.includeSecret ? ' • Secret' : ''}${formValues.includeBackground ? ' • Background' : ''}`;
+  const formSummary = [
+    npc?.race,
+    npc?.occupation,
+    npc?.secret && 'Secret',
+    npc?.background && 'Background',
+  ]
+    .filter(Boolean)
+    .join(' \u2022 ');
 
   return (
     <div className="pb-8">
@@ -313,11 +329,12 @@ const NpcGeneratorPage: NextPage = () => {
         </header>
 
         {/* Form Section */}
-        <div className="relative">
+        <div ref={formRef} className="relative scroll-mt-24">
           {npc && !isGenerating && (
             <button
               onClick={() => setIsFormCollapsed(!isFormCollapsed)}
-              className="absolute top-4 right-4 z-10 btn btn-sm btn-circle btn-ghost"
+              aria-expanded={!isFormCollapsed}
+              className="absolute top-2 right-2 z-10 btn btn-sm btn-circle btn-ghost"
               title={isFormCollapsed ? 'Expand form' : 'Collapse form'}
             >
               {isFormCollapsed ? (
@@ -329,6 +346,7 @@ const NpcGeneratorPage: NextPage = () => {
           )}
 
           <div
+            inert={isFormCollapsed}
             className={`transition-all duration-300 ${
               isFormCollapsed
                 ? 'max-h-0 overflow-hidden opacity-0'
@@ -358,7 +376,7 @@ const NpcGeneratorPage: NextPage = () => {
 
           {isFormCollapsed && npc && (
             <div className="card bg-base-100 shadow-lg">
-              <div className="card-body py-3 px-6">
+              <div className="card-body py-3 pl-4 pr-12 min-h-12 justify-center break-words">
                 <p className="text-sm text-base-content/70">{formSummary}</p>
               </div>
             </div>

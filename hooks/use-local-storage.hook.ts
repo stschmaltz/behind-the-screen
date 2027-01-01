@@ -1,23 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 function useLocalStorage<T>(key: string, fallbackValue: T) {
+  const initial = useRef(fallbackValue);
   const [value, setValue] = useState<T>(fallbackValue);
-  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string>();
 
+  // Match the server on first render and never write the fallback over saved history.
   useEffect(() => {
+    const fallback = initial.current;
     try {
       const stored = localStorage.getItem(key);
-      if (stored) setValue(JSON.parse(stored) as T);
-    } catch {}
-    setHydratedKey(key);
+      const parsed = stored ? JSON.parse(stored) : fallback;
+      setValue(
+        Array.isArray(fallback) && !Array.isArray(parsed) ? fallback : parsed,
+      );
+    } catch {
+      setValue(fallback);
+    }
+    setLoadedKey(key);
   }, [key]);
 
   useEffect(() => {
-    if (hydratedKey !== key) return;
+    if (loadedKey !== key) return;
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {}
-  }, [key, value, hydratedKey]);
+  }, [key, loadedKey, value]);
 
   return [value, setValue] as const;
 }

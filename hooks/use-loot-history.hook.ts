@@ -1,4 +1,5 @@
 import { useLocalStorage } from './use-local-storage.hook';
+import type { LootFormValues } from '../components/loot/LootGeneratorForm';
 import type { LootItemType } from '../components/loot';
 
 export interface GenerationEntry {
@@ -8,6 +9,21 @@ export interface GenerationEntry {
   randomItemCount: number;
   context: string;
   loot: LootItemType[];
+  lootQuality?: LootFormValues['lootQuality'];
+  includeEffects?: boolean;
+  aiEnabled?: boolean;
+}
+
+export function formatLootSummary(entry: GenerationEntry) {
+  const items = entry.loot.filter((item) => item.item && !item.coins).length;
+
+  return [
+    'Level ' + entry.partyLevel,
+    items + (items === 1 ? ' item' : ' items'),
+    entry.context,
+  ]
+    .filter(Boolean)
+    .join(' \u2022 ');
 }
 
 export function useLootHistory() {
@@ -20,8 +36,8 @@ export function useLootHistory() {
     entry: Omit<GenerationEntry, 'timestamp'>,
   ): GenerationEntry {
     const newEntry: GenerationEntry = { ...entry, timestamp: Date.now() };
-    const updated = [newEntry, ...history].slice(0, 10);
-    setHistory(updated);
+    setHistory((prev) => [newEntry, ...prev].slice(0, 10));
+
     return newEntry;
   }
 

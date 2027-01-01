@@ -45,7 +45,7 @@ const NpcDisplay: React.FC<NpcDisplayProps> = ({ npc, isGenerating }) => {
 
   return (
     <div className="card bg-base-100 shadow-xl h-fit">
-      <div className="card-body p-8">
+      <div className="card-body p-4 sm:p-8 [overflow-wrap:anywhere]">
         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-base-300">
           <UserIcon className="w-10 h-10 text-primary" />
           <h2 className="card-title text-3xl font-bold">{npc.name}</h2>

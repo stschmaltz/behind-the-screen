@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { TrashIcon } from '@heroicons/react/24/outline';
-import type { GenerationEntry } from '../../hooks/use-loot-history.hook';
+import {
+  formatLootSummary,
+  type GenerationEntry,
+} from '../../hooks/use-loot-history.hook';
 
 interface LootHistoryProps {
   history: GenerationEntry[];
@@ -55,9 +58,7 @@ const LootHistory: React.FC<LootHistoryProps> = ({
                 >
                   <div className="flex justify-between w-full items-center gap-4">
                     <span className="overflow-hidden text-ellipsis line-clamp-2 flex-1">
-                      Level {entry.partyLevel}, {entry.srdItemCount} Official +{' '}
-                      {entry.randomItemCount} AI Items
-                      {entry.context && ` • ${entry.context}`}
+                      {formatLootSummary(entry)}
                     </span>
                     <div className="flex flex-col items-end flex-shrink-0">
                       <span className="text-xs opacity-70 whitespace-nowrap">

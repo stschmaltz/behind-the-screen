@@ -22,24 +22,22 @@ export function generateFreeNpc(
   occupationFilter?: string,
   includeSecret: boolean = false,
   includeBackground: boolean = false,
+  genderFilter?: string,
 ): NpcType {
-  const race =
-    raceFilter && RACES.includes(raceFilter)
-      ? raceFilter
-      : getRandomElement(RACES);
+  const race = raceFilter?.trim() || getRandomElement(RACES);
+  const gender = genderFilter?.trim() || getRandomElement(GENDERS);
+  const occupation = occupationFilter?.trim() || getRandomElement(OCCUPATIONS);
 
-  const gender = getRandomElement(GENDERS);
-
-  const namesList = NAMES_BY_RACE_AND_GENDER[race]?.[gender] ||
-    NAMES_BY_RACE_AND_GENDER['Human']?.['Male'] || ['Unknown'];
+  const names = NAMES_BY_RACE_AND_GENDER;
+  const raceNames = Object.hasOwn(names, race) ? names[race] : names.Human;
+  const namesList = Object.hasOwn(raceNames, gender)
+    ? raceNames[gender]
+    : raceNames['Non-binary'] || names.Human['Non-binary'];
   const name = getRandomElement(namesList);
 
-  const occupation =
-    occupationFilter && OCCUPATIONS.includes(occupationFilter)
-      ? occupationFilter
-      : getRandomElement(OCCUPATIONS);
-
-  const ageRanges = AGE_RANGES[race] || AGE_RANGES['Human'];
+  const ageRanges = Object.hasOwn(AGE_RANGES, race)
+    ? AGE_RANGES[race]
+    : AGE_RANGES.Human;
   const age = getRandomElement(ageRanges);
 
   const personality = getRandomElement(PERSONALITY_TRAITS);
