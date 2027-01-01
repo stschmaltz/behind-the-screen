@@ -121,7 +121,7 @@ const EncountersPage: NextPage = () => {
         newEncounterName: _newEncounterName,
         ...restQuery
       } = router.query;
-      setTimeout(() => {
+      const timer = window.setTimeout(() => {
         document
           .getElementById('ready-encounters')
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -131,6 +131,13 @@ const EncountersPage: NextPage = () => {
           { shallow: true },
         );
       }, 1000);
+      const cancel = () => window.clearTimeout(timer);
+      router.events.on('routeChangeStart', cancel);
+
+      return () => {
+        cancel();
+        router.events.off('routeChangeStart', cancel);
+      };
     }
   }, [
     router.isReady,
