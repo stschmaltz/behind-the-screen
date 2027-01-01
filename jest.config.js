@@ -36,4 +36,20 @@ const customJestConfig = {
   ],
 };
 
-module.exports = createJestConfig(customJestConfig);
+const loadConfig = createJestConfig(customJestConfig);
+
+module.exports = async () => {
+  const config = await loadConfig();
+  const esmPackages =
+    'bson|domutils|dom-serializer|domelementtype|domhandler|entities';
+
+  return {
+    ...config,
+    transformIgnorePatterns: [
+      `/node_modules/(?!(${esmPackages})/)`,
+      ...config.transformIgnorePatterns.filter(
+        (pattern) => !pattern.startsWith('/node_modules/'),
+      ),
+    ],
+  };
+};
