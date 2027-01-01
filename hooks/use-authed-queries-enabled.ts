@@ -1,10 +1,12 @@
 import { useUser } from '@auth0/nextjs-auth0/client';
 import { useEffect, useState } from 'react';
+import { useCurrentUserContext } from '../context/UserContext';
 
 const SESSION_HINT_KEY = 'dme-signed-in';
 
 export function useAuthedQueriesEnabled(): boolean {
   const { user, isLoading } = useUser();
+  const { currentUser, hasSignInSettled } = useCurrentUserContext();
   const [hasSessionHint, setHasSessionHint] = useState(false);
 
   useEffect(() => {
@@ -18,15 +20,17 @@ export function useAuthedQueriesEnabled(): boolean {
   useEffect(() => {
     if (isLoading) return;
     try {
-      if (user) {
+      if (currentUser) {
         localStorage.setItem(SESSION_HINT_KEY, '1');
-      } else {
+      } else if (!user) {
         localStorage.removeItem(SESSION_HINT_KEY);
       }
     } catch {
       return;
     }
-  }, [user, isLoading]);
+  }, [user, currentUser, isLoading]);
 
-  return Boolean(user) || (isLoading && hasSessionHint);
+  if (!user) return isLoading && hasSessionHint;
+
+  return hasSessionHint || hasSignInSettled;
 }
