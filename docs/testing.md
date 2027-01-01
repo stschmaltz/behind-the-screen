@@ -25,6 +25,8 @@ Each test sits in a `__tests__/` directory beside the code it covers and is name
 | Encounter setup draft     | `hooks/encounter/__tests__/use-draft-encounter.test.ts`                                              |
 | Combat and setup controls | `__tests__/encounters/active-encounter.test.tsx`, `__tests__/encounters/encounter-controls.test.tsx` |
 | Toasts and form inputs    | `lib/__tests__/daisy-toast.test.tsx`, `components/ui/__tests__/FormInput.test.tsx`                   |
+| Failed API call reporting | `data/graphql/__tests__/graphql-fetcher.test.ts`                                                     |
+| Requests during sign-in   | `__tests__/sign-in-queries.test.tsx`                                                                 |
 | Analytics event filter    | `lib/__tests__/analytics-filter.test.ts`                                                             |
 | Replay input masking      | `lib/__tests__/replay-masking.test.ts`                                                               |
 | Query cache and sharing   | `lib/__tests__/query-cache.test.ts`, `hooks/__tests__/use-async-query.test.tsx`                      |

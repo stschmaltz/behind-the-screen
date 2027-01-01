@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { useCurrentUserContext } from '../context/UserContext';
 import { asyncFetch } from '../data/graphql/graphql-fetcher';
 import { signInUserMutation } from '../data/graphql/snippets/user';
+import { useAuthedQueriesEnabled } from './use-authed-queries-enabled';
 import type { User, UserSignInResponse } from '../generated/graphql';
 
 function useUserSignIn(): readonly [
@@ -13,7 +14,9 @@ function useUserSignIn(): readonly [
 ] {
   const { user, isLoading } = useUser();
 
-  const { currentUser, setCurrentUser } = useCurrentUserContext();
+  const { currentUser, setCurrentUser, setHasSignInSettled } =
+    useCurrentUserContext();
+  const queriesEnabled = useAuthedQueriesEnabled();
   const [isLoadingPlaceholders, setIsLoadingPlaceholders] = useState(true);
 
   useEffect(() => {
@@ -29,7 +32,6 @@ function useUserSignIn(): readonly [
       })
         .then((data) => {
           setCurrentUser && setCurrentUser(data.userSignIn?.user);
-          setIsLoadingPlaceholders(false);
 
           // Identify user in PostHog
           if (data.userSignIn?.user && user.sub) {
@@ -40,14 +42,18 @@ function useUserSignIn(): readonly [
             });
           }
         })
-        .catch(() => setIsLoadingPlaceholders(false));
+        .catch(() => undefined)
+        .finally(() => {
+          setHasSignInSettled(true);
+          setIsLoadingPlaceholders(false);
+        });
     } else {
       setIsLoadingPlaceholders(false);
     }
-  }, [user, setCurrentUser]);
+  }, [user, setCurrentUser, setHasSignInSettled]);
 
   return [
-    isLoading || isLoadingPlaceholders,
+    isLoading || isLoadingPlaceholders || (Boolean(user) && !queriesEnabled),
     currentUser,
     setCurrentUser,
   ] as const;

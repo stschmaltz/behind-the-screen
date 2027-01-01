@@ -53,6 +53,32 @@ test.describe('first encounter', () => {
     await newcomer.dispose();
   });
 
+  test('data requests wait until a first sign-in has finished', async ({
+    browser,
+  }) => {
+    const { context, page } = await openAsNewcomer(browser);
+    const events: string[] = [];
+    await page.route('**/api/graphql', async (route) => {
+      const body = route.request().postData() ?? '';
+      if (!body.includes('userSignIn')) {
+        events.push('data request');
+
+        return route.continue();
+      }
+      const response = await route.fetch();
+      await page.waitForTimeout(1000);
+      events.push('sign-in finished');
+
+      return route.fulfill({ response });
+    });
+
+    await page.goto('/encounters/');
+    await expect.poll(() => events).toContain('data request');
+
+    expect(events[0]).toBe('sign-in finished');
+    await context.close();
+  });
+
   test('a DM with no campaigns can save an encounter straight away', async ({
     browser,
   }) => {

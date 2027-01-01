@@ -4,6 +4,7 @@ import { useUser } from '@auth0/nextjs-auth0/client';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { reportError } from '../lib/report-error';
 import {
   LootDisplay,
   LootGeneratorForm,
@@ -252,7 +253,7 @@ const LootGeneratorPage: NextPage = () => {
       const message =
         err instanceof Error ? err.message : 'An unknown error occurred.';
       setError(message || 'Failed to generate loot.');
-      if (err instanceof Error) posthog.captureException(err);
+      reportError(err);
     }
     setIsGenerating(false);
   };
