@@ -73,8 +73,12 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
         </Head>
       )}
       {getLayout(<Component {...pageProps} />)}
-      <Analytics />
-      <SpeedInsights />
+      {process.env.NEXT_PUBLIC_ENABLE_VERCEL_INSIGHTS === '1' && (
+        <>
+          <Analytics />
+          <SpeedInsights />
+        </>
+      )}
     </ThemeProvider>
   );
 }
