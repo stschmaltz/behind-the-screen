@@ -1,7 +1,7 @@
 import { logger } from '../../lib/logger';
 import { reportError } from '../../lib/report-error';
 
-type ApiFailure = 'network' | 'invalid_response' | 'graphql';
+type ApiFailure = 'network' | 'http' | 'invalid_response' | 'graphql';
 
 const getOperationName = (query: string): string =>
   /\b(?:query|mutation)\s+(\w+)/.exec(query)?.[1] ?? 'unknown';
@@ -41,6 +41,10 @@ async function asyncFetch<T>(query: string, variables?: object) {
     const json = await res.json();
     if (json.errors) {
       failure = 'graphql';
+      throw new Error('API request failed');
+    }
+    if (!res.ok) {
+      failure = 'http';
       throw new Error('API request failed');
     }
     return json.data as T;

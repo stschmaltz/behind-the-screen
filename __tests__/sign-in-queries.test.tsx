@@ -63,7 +63,11 @@ const App = () => (
   </ThemeProvider>
 );
 
-const respond = (body: object) => ({ status: 200, json: async () => body });
+const respond = (body: object) => ({
+  ok: true,
+  status: 200,
+  json: async () => body,
+});
 
 const sentOperations = () =>
   (global.fetch as jest.Mock).mock.calls.map(

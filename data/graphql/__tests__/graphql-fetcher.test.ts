@@ -15,6 +15,7 @@ const captureException = posthog.captureException as jest.Mock;
 describe('asyncFetch error reporting', () => {
   it('reports a GraphQL error with the operation but not its variables', async () => {
     mockFetch.mockResolvedValue({
+      ok: true,
       status: 200,
       json: async () => ({ errors: [{ message: 'masked' }] }),
     });
@@ -49,6 +50,7 @@ describe('asyncFetch error reporting', () => {
 
   it('reports the status of a response that is not JSON', async () => {
     mockFetch.mockResolvedValue({
+      ok: false,
       status: 504,
       json: async () => {
         throw new SyntaxError('Unexpected token');
@@ -66,6 +68,21 @@ describe('asyncFetch error reporting', () => {
     );
   });
 
+  it('rejects and reports an unsuccessful status with a valid JSON body', async () => {
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ message: 'Service unavailable' }),
+    });
+
+    await expect(asyncFetch(SAVE)).rejects.toThrow('API request failed');
+
+    expect(captureException).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ api_failure: 'http', api_status: 503 }),
+    );
+  });
+
   it('reports one error once when the caller reports it again', async () => {
     mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
@@ -76,6 +93,7 @@ describe('asyncFetch error reporting', () => {
 
   it('reports nothing when the request succeeds', async () => {
     mockFetch.mockResolvedValue({
+      ok: true,
       status: 200,
       json: async () => ({ data: { ok: true } }),
     });
