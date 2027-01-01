@@ -105,7 +105,7 @@ export class EncounterPage {
     this.page.getByText(`Round ${round}`, { exact: true });
 
   nextButton = () =>
-    this.page.getByRole('button', { name: 'Next', exact: true });
+    this.page.getByRole('button', { name: 'Next Turn', exact: true });
 
   deadPool = () => this.page.getByRole('heading', { name: /Dead Pool/ });
 

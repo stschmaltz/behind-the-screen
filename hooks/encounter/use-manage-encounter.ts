@@ -14,6 +14,7 @@ const DEBOUNCE_DELAY = 500;
 
 export interface SaveResult {
   success: boolean;
+  savedId?: string;
   errors?: string[];
   cancelled?: boolean;
 }
@@ -129,7 +130,10 @@ const useManageEncounter = () => {
 
       const mutationInput = buildEncounterMutationInput(encounter, encounterId);
 
-      await asyncFetch(saveEncounterMutation, { input: mutationInput });
+      const data = await asyncFetch<{ saveEncounter?: { _id: string } }>(
+        saveEncounterMutation,
+        { input: mutationInput },
+      );
       clearCache();
       logger.info('Encounter saved successfully', {
         id: encounterId,
@@ -149,7 +153,7 @@ const useManageEncounter = () => {
         }, 500);
       }
 
-      return { success: true };
+      return { success: true, savedId: data?.saveEncounter?._id };
     } catch (err) {
       logger.error('Failed to save encounter', {
         error: err instanceof Error ? err.message : String(err),

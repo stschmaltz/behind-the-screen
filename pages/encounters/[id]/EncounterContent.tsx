@@ -90,7 +90,7 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
       if (success) {
         // Track encounter completed event
         posthog.capture('encounter_completed', {
-          encounter_name: encounter.name,
+          encounter_id: encounter._id,
           enemy_count: encounter.enemies.length,
           player_count: encounter.initiativeOrder.filter(
             (c) => c.type === 'player',
@@ -206,7 +206,7 @@ const EncounterContent: React.FC<EncounterContentProps> = ({ players }) => {
                     label="Delete Encounter"
                     onClick={() => setIsDeleteModalOpen(true)}
                     variant="error"
-                    className="btn-sm flex-1 w-auto min-w-[9rem]"
+                    className="btn-sm btn-outline w-auto sm:min-w-[9rem]"
                     disabled={isSaving || isFinishingEncounter || isDeleting}
                   />
                 )}

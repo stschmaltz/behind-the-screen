@@ -133,7 +133,9 @@ const NewEncounterPage: NextPage = () => {
       name: newEncounter.name,
       description: newEncounter.description,
       notes: newEncounter.notes || [],
-      enemies: newEncounter.enemies,
+      enemies: newEncounter.enemies.map((enemy) =>
+        enemy.maxHP > 0 ? enemy : { ...enemy, maxHP: 7 },
+      ),
       status: newEncounter.status,
     };
 
@@ -206,7 +208,7 @@ const NewEncounterPage: NextPage = () => {
       adventureId: home.adventureId,
     };
 
-    const { success, errors } = await handleSave(encounterInput, {
+    const { success, errors, savedId } = await handleSave(encounterInput, {
       requireAdventure: true,
     });
     if (success) {
@@ -217,7 +219,7 @@ const NewEncounterPage: NextPage = () => {
 
       // Track encounter created event
       posthog.capture('encounter_created', {
-        encounter_name: newEncounter.name,
+        encounter_id: savedId,
         enemy_count: newEncounter.enemies.length,
         has_description: !!newEncounter.description,
         campaign_id: home.campaignId,

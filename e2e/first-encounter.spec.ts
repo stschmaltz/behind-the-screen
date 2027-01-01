@@ -1,7 +1,7 @@
 import { Browser, Page } from '@playwright/test';
 import { Api } from './support/api';
 import { BASE_URL } from './support/env';
-import { expect, test } from './support/fixtures';
+import { EncounterPage, expect, test } from './support/fixtures';
 import {
   createSessionCookie,
   NEWCOMER_USER,
@@ -113,6 +113,15 @@ test.describe('first encounter', () => {
       },
     ]);
 
+    await page.getByText('Goblin Ambush', { exact: true }).click();
+    await expect(page.getByLabel('Maximum HP for Goblin')).toHaveValue('7');
+    await page
+      .getByRole('button', { name: 'Roll missing & start combat' })
+      .click();
+    const view = new EncounterPage(page);
+    await expect(view.currentTurnRow()).toContainText('Goblin');
+    await view.andSave(() => view.nextButton().click());
+    await expect(page.getByText('Round 2', { exact: true })).toBeVisible();
     await context.close();
   });
 

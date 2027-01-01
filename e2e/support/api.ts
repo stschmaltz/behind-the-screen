@@ -178,12 +178,18 @@ export class Api {
         currentTurn: number;
         currentRound: number;
         createdAt: string;
-        initiativeOrder: { _id: string; name: string; currentHP: number }[];
+        initiativeOrder: {
+          _id: string;
+          name: string;
+          currentHP: number;
+          initiative: number;
+        }[];
+        players: { _id: string }[];
       } | null;
     }>(
       `query ($id: String!) { encounterById(id: $id) {
         _id name status currentTurn currentRound createdAt
-        initiativeOrder { _id name currentHP }
+        initiativeOrder { _id name currentHP initiative } players { _id }
       } }`,
       { id },
     );
