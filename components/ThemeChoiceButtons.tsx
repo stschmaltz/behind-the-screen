@@ -4,6 +4,7 @@ import {
   MoonIcon,
   SunIcon,
 } from '@heroicons/react/24/outline';
+import { useCurrentUserContext } from '../context/UserContext';
 import { useTheme } from '../context/ThemeContext';
 import { BASIC_THEMES, FANTASY_THEMES } from '../lib/themes';
 
@@ -16,10 +17,12 @@ const basicChoices = [
 const buttonClass = (selected: boolean): string =>
   `btn btn-sm justify-start flex-nowrap ${selected ? 'btn-primary' : ''}`;
 
-const ThemeChoiceButtons: React.FC<{ joinClassName?: string }> = ({
-  joinClassName = '',
-}) => {
+const ThemeChoiceButtons: React.FC<{
+  joinClassName?: string;
+  onSelect?: () => void;
+}> = ({ joinClassName = '', onSelect }) => {
   const { theme, setTheme } = useTheme();
+  const { currentUser } = useCurrentUserContext();
   const fantasyLabelId = useId();
 
   return (
@@ -34,7 +37,10 @@ const ThemeChoiceButtons: React.FC<{ joinClassName?: string }> = ({
             key={id}
             type="button"
             aria-pressed={theme === id}
-            onClick={() => setTheme(id)}
+            onClick={() => {
+              setTheme(id, Boolean(currentUser));
+              onSelect?.();
+            }}
             className={`${buttonClass(theme === id)} join-item`}
           >
             <Icon className="w-4 h-4" aria-hidden="true" />
@@ -55,7 +61,10 @@ const ThemeChoiceButtons: React.FC<{ joinClassName?: string }> = ({
               key={id}
               type="button"
               aria-pressed={theme === id}
-              onClick={() => setTheme(id)}
+              onClick={() => {
+                setTheme(id, Boolean(currentUser));
+                onSelect?.();
+              }}
               className={buttonClass(theme === id)}
             >
               <span

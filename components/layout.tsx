@@ -70,15 +70,15 @@ function Layout({ children }: LayoutProps) {
             className="flex items-center group"
             aria-label="Encounter Manager home"
           >
-            <span className="ml-2 text-xl md:text-2xl font-bold transition-transform duration-200 group-hover:scale-105">
+            <span className="ml-1 text-base sm:text-xl lg:text-2xl font-bold transition-transform duration-200 group-hover:scale-105">
               Encounter Manager
             </span>
           </Link>
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex items-center gap-2 lg:gap-4">
             <NavBar router={router} />
 
             <KofiButton
-              buttonClassName="btn btn-ghost btn-sm hidden md:flex hover:scale-105 transition-transform"
+              buttonClassName="btn btn-ghost btn-sm hidden lg:flex hover:scale-105 transition-transform"
               text="Support"
             />
             <AccountMenu

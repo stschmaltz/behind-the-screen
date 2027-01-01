@@ -21,7 +21,7 @@ import {
 
 interface ThemeContextType {
   theme: ThemeChoice;
-  setTheme: (theme: ThemeChoice) => void;
+  setTheme: (theme: ThemeChoice, persistToAccount?: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -75,14 +75,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const setTheme = (newTheme: ThemeChoice): void => {
+  const setTheme = (newTheme: ThemeChoice, persistToAccount = true): void => {
     setThemeState(newTheme);
     posthog.capture('theme_changed', {
       new_theme: newTheme,
       is_dark: isDark(newTheme),
     });
 
-    saveThemeToDb(newTheme);
+    if (persistToAccount) saveThemeToDb(newTheme);
   };
 
   return (
