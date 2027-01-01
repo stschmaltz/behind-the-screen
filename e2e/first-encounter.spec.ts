@@ -1,4 +1,5 @@
 import { Browser, Page } from '@playwright/test';
+import { setActiveCampaignMutation } from '../data/graphql/snippets/user-preferences';
 import { Api } from './support/api';
 import { BASE_URL } from './support/env';
 import { EncounterPage, expect, test } from './support/fixtures';
@@ -152,8 +153,18 @@ test.describe('first encounter', () => {
   test('an adventure made on the page counts, so no default one is added', async ({
     browser,
   }) => {
+    const previousId = await newcomer.createCampaign('Previous Campaign');
+    await newcomer.gql(setActiveCampaignMutation, {
+      input: { campaignId: previousId },
+    });
     const campaignId = await newcomer.createCampaign('Solo Campaign');
     const { context, page } = await openAsNewcomer(browser);
+    const requestedCampaigns = new Set<string>();
+    page.on('request', (request) => {
+      if (request.postData()?.includes('query AdventuresByCampaign')) {
+        requestedCampaigns.add(request.postDataJSON().variables.campaignId);
+      }
+    });
 
     await page.goto(`/encounters/new/?campaignId=${campaignId}`);
     await page.getByPlaceholder('Enter adventure name').fill('Chapter One');
@@ -162,6 +173,7 @@ test.describe('first encounter', () => {
       .locator('select')
       .filter({ has: page.locator('option[value="all"]') });
     await expect(adventureSelect).toHaveValue(/^[0-9a-f]{24}$/);
+    expect([...requestedCampaigns]).toEqual([campaignId]);
     await adventureSelect.selectOption('all');
 
     await fillEncounter(page, 'Unfiled');

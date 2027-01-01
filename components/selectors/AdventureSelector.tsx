@@ -193,6 +193,8 @@ const AdventureSelector: React.FC<AdventureSelectorProps> = ({
     setNewAdventureName('');
   }, [setNewAdventureName]);
 
+  if (!campaignId) return null;
+
   return (
     <div className="w-full max-w-md">
       {(!adventuresLoading && sortedAdventuresForDropdown.length === 0) ||
