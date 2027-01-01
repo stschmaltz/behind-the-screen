@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import posthog from 'posthog-js';
 import InactiveEncounterCharacterRow from './InactiveEncounterCharacterRow';
+import { useLocalStorage } from '../../../../hooks/use-local-storage.hook';
+import { needsRoll, rollFor } from '../../../../lib/initiative';
 import NewEnemyModal from '../enemy/NewEnemyModal';
 import AddPlayersModal from '../AddPlayersModal';
 import { useEncounterDraft } from '../../../../hooks/encounter/use-draft-encounter';
@@ -36,6 +38,21 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
     handleDeleteCharacter,
   } = useEncounterDraft(encounter, players, setHasUnsavedChanges);
 
+  const [hideGuide, setHideGuide] = useLocalStorage('hide-setup-guide', false);
+  const viewed = useRef<string | null>(null);
+  const missing = draftEncounter.initiativeOrder.filter(needsRoll).length;
+  const ready =
+    draftEncounter.initiativeOrder.length > 0 &&
+    draftEncounter.enemies.length > 0;
+  useEffect(() => {
+    if (!ready || viewed.current === encounter._id) return;
+    viewed.current = encounter._id;
+    posthog.capture('encounter_setup_viewed', {
+      encounter_id: encounter._id,
+      missing_count: missing,
+    });
+  }, [ready, encounter._id, missing]);
+
   const onSave = async () => {
     const { success, errors } = await handleSave(draftEncounter, {
       immediate: true,
@@ -54,6 +71,11 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
   const handleUpdateInitiativeOrder = (
     newOrder: InitiativeOrderCharacter[],
   ) => {
+    posthog.capture('encounter_initiative_rolled', {
+      encounter_id: encounter._id,
+      missing_before: missing,
+      missing_after: newOrder.filter(needsRoll).length,
+    });
     newOrder.forEach((character) => {
       const existingCharacter = draftEncounter.initiativeOrder.find(
         (c) => c._id === character._id,
@@ -69,8 +91,14 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
   };
 
   const startEncounter = async () => {
+    if (isSaving || !ready) return;
+    const attempt = { encounter_id: encounter._id, missing_count: missing };
+    posthog.capture('encounter_start_attempted', attempt);
     const updatedEncounter = {
       ...draftEncounter,
+      initiativeOrder: draftEncounter.initiativeOrder.map((c) =>
+        needsRoll(c) ? rollFor(c, getMonsterData(c._id)?.stats?.DEX) : c,
+      ),
       status: 'active' as const,
     };
 
@@ -81,6 +109,7 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
       setHasUnsavedChanges(false);
       posthog.capture('encounter_started', {
         encounter_id: encounter._id,
+        auto_rolled_count: missing,
         enemy_count: updatedEncounter.initiativeOrder.filter(
           (c) => c.type === 'enemy',
         ).length,
@@ -94,6 +123,7 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
       showDaisyToast('success', 'Encounter started');
       setEncounter(updatedEncounter);
     } else {
+      posthog.capture('encounter_start_failed', attempt);
       showDaisyToast(
         'error',
         errors?.join('; ') || 'Failed to start encounter',
@@ -135,9 +165,7 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
     showDaisyToast('success', `Duplicated ${characterToDuplicate.name}`);
   };
 
-  const isAllInitiativeSet = draftEncounter.initiativeOrder.every(
-    (character) => character.initiative !== undefined,
-  );
+  const isAllInitiativeSet = missing === 0;
 
   const totalEnemies = draftEncounter.initiativeOrder.filter(
     (character) => character.type === 'enemy',
@@ -149,8 +177,79 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <div className="flex justify-between mb-2">
+      <section className="mb-4 rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex-1 min-w-[12rem]">
+            <h3 className="font-semibold">Prepare your encounter</h3>
+            <p className="text-sm text-base-content/70" aria-live="polite">
+              {!ready ? (
+                'Add an enemy to start.'
+              ) : missing ? (
+                <>
+                  Initiative set for{' '}
+                  {draftEncounter.initiativeOrder.length - missing} of{' '}
+                  {draftEncounter.initiativeOrder.length}
+                </>
+              ) : (
+                'All initiatives set'
+              )}
+            </p>
+          </div>
+          <Button
+            variant="primary"
+            label={missing ? 'Roll missing & start combat' : 'Start Encounter'}
+            disabled={isSaving || !ready}
+            className="w-full sm:w-auto"
+            onClick={startEncounter}
+          />
+        </div>
+        {!hideGuide && (
+          <div className="mt-3 flex items-center gap-3 border-t border-base-300 pt-2 text-sm">
+            <p className="flex-1">
+              Players are optional. Starting combat rolls only missing
+              initiatives.
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => setHideGuide(true)}
+            >
+              Got it
+            </button>
+          </div>
+        )}
+        <div className="mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <NewEnemyModal
+              onAddCharacter={(character, _, type) => {
+                handleAddCharacter(character, type);
+              }}
+              className="w-full btn-outline px-1"
+              allowedCharacterTypes={['enemy', 'npc']}
+            />
+            <AddPlayersModal
+              encounterId={encounter._id}
+              onAddPlayers={handleAddPlayers}
+              players={players}
+              selectedCampaignId={encounter.campaignId.toString()}
+              currentPlayerIds={draftEncounter.players.map(
+                (player) => player._id,
+              )}
+              className="w-full btn-outline px-1"
+            />
+            <Button
+              variant="secondary"
+              label="Save"
+              onClick={onSave}
+              disabled={isSaving || !hasUnsavedChanges}
+              loading={isSaving}
+              className="w-full col-span-2 sm:col-span-1"
+            />
+          </div>
+        </div>
+      </section>
+      <div>
+        <div className="flex flex-wrap items-center gap-2 justify-between mb-2">
           <h3 className="text-lg font-semibold">Initiative Order</h3>
           <div className="flex gap-2">
             <span className="badge badge-outline whitespace-nowrap">
@@ -183,35 +282,38 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
           />
         </div>
 
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Initiative</th>
-              <th>HP</th>
-              <th>AC</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {draftEncounter.initiativeOrder.map((character) => (
-              <InactiveEncounterCharacterRow
-                key={character._id}
-                character={character}
-                onDelete={() => handleDeleteCharacter(character._id)}
-                onUpdate={handleUpdateCharacter}
-                onDuplicate={() => handleDuplicateCharacter(character)}
-                monsterData={getMonsterData(character._id)}
-              />
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Initiative</th>
+                <th>HP</th>
+                <th>AC</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {draftEncounter.initiativeOrder.map((character) => (
+                <InactiveEncounterCharacterRow
+                  key={character._id}
+                  character={character}
+                  onDelete={() => handleDeleteCharacter(character._id)}
+                  onUpdate={handleUpdateCharacter}
+                  onDuplicate={
+                    character.type === 'player'
+                      ? undefined
+                      : () => handleDuplicateCharacter(character)
+                  }
+                  monsterData={getMonsterData(character._id)}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
         {!isAllInitiativeSet && (
           <div className="mt-2 flex flex-col items-end">
-            <p className="text-red-500 text-sm text-right">
-              Not all characters have initiative set
-            </p>
-            <div className="flex flex-row gap-1">
+            <div className="flex flex-wrap justify-end gap-1">
               <InitiativeRoller
                 characters={draftEncounter.initiativeOrder}
                 type="player"
@@ -252,42 +354,6 @@ const InactiveEncounterTable: React.FC<Props> = ({ players }) => {
             />
           </div>
         )}
-      </div>
-
-      <div className="mt-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
-          <NewEnemyModal
-            onAddCharacter={(character, _, type) => {
-              handleAddCharacter(character, type);
-            }}
-            className="w-full"
-            allowedCharacterTypes={['enemy', 'npc']}
-          />
-          <AddPlayersModal
-            onAddPlayers={handleAddPlayers}
-            players={players}
-            selectedCampaignId={encounter.campaignId.toString()}
-            currentPlayerIds={draftEncounter.players.map(
-              (player) => player._id,
-            )}
-            className="w-full"
-          />
-          <Button
-            variant="secondary"
-            label="Save"
-            onClick={onSave}
-            disabled={isSaving || !hasUnsavedChanges}
-            loading={isSaving}
-            className="w-full"
-          />
-          <Button
-            variant="success"
-            label="Start Encounter"
-            disabled={!isAllInitiativeSet}
-            className="w-full"
-            onClick={startEncounter}
-          />
-        </div>
       </div>
     </div>
   );

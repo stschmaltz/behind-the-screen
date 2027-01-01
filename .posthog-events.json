@@ -1,7 +1,7 @@
 [
   {
     "eventName": "encounter_created",
-    "description": "User successfully creates a new encounter",
+    "description": "New encounter saved with encounter_id to link setup and combat",
     "filePath": "pages/encounters/new/index.tsx"
   },
   {
@@ -11,7 +11,7 @@
   },
   {
     "eventName": "encounter_completed",
-    "description": "User marks an encounter as completed",
+    "description": "Encounter marked complete with encounter_id",
     "filePath": "pages/encounters/[id]/EncounterContent.tsx"
   },
   {
@@ -51,7 +51,7 @@
   },
   {
     "eventName": "turn_advanced",
-    "description": "User advances to the next turn in an active encounter",
+    "description": "Turn advances with encounter_id and seconds_since_creation when available. Use the earliest turn per encounter for time to first turn.",
     "filePath": "hooks/encounter/use-encounter-turn-management.ts"
   },
   {
@@ -88,5 +88,35 @@
     "eventName": "demo_signup_clicked",
     "description": "Visitor clicks a sign-up link on the demo page (from: banner or finish)",
     "filePath": "pages/demo.tsx"
+  },
+  {
+    "eventName": "encounter_setup_viewed",
+    "description": "Setup shown with the count of missing initiatives",
+    "filePath": "pages/encounters/[id]/InactiveEncounter/InactiveEncounterTable.tsx"
+  },
+  {
+    "eventName": "encounter_players_opened",
+    "description": "Player picker opened with available campaign player count",
+    "filePath": "pages/encounters/[id]/AddPlayersModal.tsx"
+  },
+  {
+    "eventName": "encounter_players_added",
+    "description": "Players added to the local encounter by source, before persistence",
+    "filePath": "pages/encounters/[id]/AddPlayersModal.tsx"
+  },
+  {
+    "eventName": "encounter_initiative_rolled",
+    "description": "Setup roll button used with missing counts before and after",
+    "filePath": "pages/encounters/[id]/InactiveEncounter/InactiveEncounterTable.tsx"
+  },
+  {
+    "eventName": "encounter_start_attempted",
+    "description": "Start requested with missing initiative count",
+    "filePath": "pages/encounters/[id]/InactiveEncounter/InactiveEncounterTable.tsx"
+  },
+  {
+    "eventName": "encounter_start_failed",
+    "description": "Start save failed",
+    "filePath": "pages/encounters/[id]/InactiveEncounter/InactiveEncounterTable.tsx"
   }
 ]

@@ -114,7 +114,7 @@ const EnemyCard: React.FC<EnemyCardProps> = ({
               id={`enemy-hp-${index}`}
               label="HP"
               type="number"
-              placeholder="7"
+              placeholder="7 by default"
               value={enemy.maxHP || ''}
               onChange={(e) =>
                 onEnemyFieldChange(index, 'maxHP', Number(e.target.value))

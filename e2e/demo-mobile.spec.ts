@@ -11,7 +11,7 @@ test.describe('demo on a phone', () => {
   }) => {
     await page.goto('/demo');
 
-    const next = page.getByRole('button', { name: 'Next', exact: true });
+    const next = page.getByRole('button', { name: 'Next Turn', exact: true });
     const bottomNav = page
       .getByRole('navigation', { name: 'Primary' })
       .filter({ has: page.getByRole('link', { name: 'Home' }) });
