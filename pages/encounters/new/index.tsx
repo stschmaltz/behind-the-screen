@@ -80,6 +80,9 @@ const NewEncounterPage: NextPage = () => {
   useUnsavedChangesWarning(hasUnsavedChanges);
 
   useEffect(() => {
+    // A deep link can specify a different campaign than the saved preference.
+    // Wait for its query before showing an editable adventure for either one.
+    if (!router.isReady) return;
     const queryCampaignId = router.query.campaignId as string | undefined;
     const queryAdventureId = router.query.adventureId as string | undefined;
 
@@ -94,7 +97,7 @@ const NewEncounterPage: NextPage = () => {
     }
 
     if (queryAdventureId) setAdventureId(queryAdventureId);
-  }, [router.query, activeCampaignId]);
+  }, [router.isReady, router.query, activeCampaignId]);
 
   const hasCampaigns = !campaignsLoading && campaigns.length > 0;
   const isFirstCampaign =
@@ -107,9 +110,8 @@ const NewEncounterPage: NextPage = () => {
     refresh: refreshAdventures,
   } = getAllAdventures({ campaignId: targetCampaignId });
   const campaignHasAdventures = adventures.length > 0 || !!adventuresError;
-  const selectorCampaignId = campaignId ?? activeCampaignId;
   const { adventureIds: recentAdventureIds, ready: recentAdventuresReady } =
-    useRecentAdventureIds(isFirstCampaign ? undefined : selectorCampaignId);
+    useRecentAdventureIds(targetCampaignId);
   const isChoosingDefaultAdventure =
     !adventureId &&
     !recentAdventuresReady &&
@@ -321,7 +323,7 @@ const NewEncounterPage: NextPage = () => {
               />
               <AdventureSelector
                 selectedAdventureId={adventureId}
-                selectedCampaignId={selectorCampaignId ?? ''}
+                selectedCampaignId={campaignId ?? ''}
                 onAdventureChange={handleAdventureChange}
                 onPendingNameChange={setPendingAdventureName}
                 onCreatingChange={setIsCreatingAdventure}
