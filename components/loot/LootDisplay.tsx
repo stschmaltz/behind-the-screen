@@ -9,7 +9,7 @@ export type LootItemType = {
   item?: string;
   description?: string;
   note?: string;
-  source?: 'official' | 'random';
+  source?: 'official' | 'random' | 'free';
   rarity?: Rarity;
   effects?: string;
 };
@@ -96,6 +96,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
   };
 
   const sourceToDisplay = (source: string): string => {
+    if (source === 'free') return 'Random';
     if (source === 'official') return 'Official';
     if (source === 'random') return 'AI Gen';
 
@@ -132,7 +133,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
   return (
     <div className="card bg-base-100 shadow-xl overflow-hidden h-full">
       <div className="bg-primary text-primary-content p-6">
-        <h2 className="text-2xl font-bold flex items-center gap-3">
+        <h2 className="text-lg sm:text-2xl font-bold flex items-center gap-2">
           <TreasureChestIcon className="w-7 h-7" />
           Generated Loot Table
         </h2>
@@ -144,13 +145,15 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
         )}
       </div>
 
-      <div className="card-body divide-y divide-base-300 max-h-[65vh] overflow-y-auto">
+      <div className="card-body p-4 sm:p-8 divide-y divide-base-300 max-h-[65vh] overflow-y-auto">
         {sortedCoinEntries.length > 0 && (
           <div className="py-4">
-            <div className="grid grid-cols-3 gap-4 sm:gap-6 text-center">
+            <div
+              className={`grid grid-cols-1 gap-4 sm:gap-6 text-center ${sortedCoinEntries.length > 1 ? 'sm:grid-cols-3' : ''}`}
+            >
               {sortedCoinEntries.map((entry, idx) => (
                 <div key={idx} className="space-y-2">
-                  {entry.level && (
+                  {entry.level && entry.source !== 'free' && (
                     <span className="text-xs sm:text-sm text-base-content/70 uppercase tracking-wider font-medium">
                       {entry.level}
                     </span>
@@ -159,9 +162,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
                     <CoinIcon
                       className={`w-6 h-6 ${getCoinColor(entry.coins || '')}`}
                     />
-                    <span className={getCoinColor(entry.coins || '')}>
-                      {entry.coins}
-                    </span>
+                    <span className="text-base-content">{entry.coins}</span>
                   </div>
                 </div>
               ))}
@@ -175,14 +176,14 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
               .filter((e) => e.item)
               .map((entry, index) => (
                 <div key={index} className="pb-1">
-                  <div className="flex items-start gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-start gap-2 [overflow-wrap:anywhere]">
                     <div className="flex-grow">
                       <span className="font-semibold mr-2 text-base-content/70">
                         {index + 1}.
                       </span>
                       <span className="font-medium">{entry.item}</span>
                     </div>
-                    <div className="flex gap-2 flex-shrink-0">
+                    <div className="flex flex-wrap gap-2">
                       {entry.rarity && (
                         <span
                           className={`badge badge-lg ${getRarityColor(entry.rarity)} whitespace-nowrap`}
@@ -192,7 +193,7 @@ const LootDisplay: React.FC<LootDisplayProps> = ({
                       )}
                       {entry.source && (
                         <span
-                          className={`badge badge-lg badge-outline whitespace-nowrap ${entry.source === 'official' ? 'badge-info' : 'badge-secondary'}`}
+                          className={`badge badge-lg badge-outline whitespace-nowrap ${entry.source === 'official' ? 'badge-info' : 'text-base-content/80'}`}
                         >
                           {sourceToDisplay(entry.source)}
                         </span>

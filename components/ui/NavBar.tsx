@@ -19,7 +19,7 @@ const NavBar: React.FC<Props> = ({ router }) => {
 
   return (
     <nav className="relative" aria-label="Primary">
-      <ul className="hidden md:flex space-x-4">
+      <ul className="hidden md:flex space-x-3 lg:space-x-4 text-sm lg:text-base">
         {navItems.map((item) => (
           <li key={item.label}>
             {item.enabled ? (

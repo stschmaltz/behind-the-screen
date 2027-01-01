@@ -1,5 +1,5 @@
 import { NextPage } from 'next';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import Link from 'next/link';
 import posthog from 'posthog-js';
@@ -15,6 +15,7 @@ import type {
   LootFormValues,
 } from '../components/loot/LootGeneratorForm';
 import {
+  formatLootSummary,
   GenerationEntry,
   useLootHistory,
 } from '../hooks/use-loot-history.hook';
@@ -134,10 +135,19 @@ const LootGeneratorPage: NextPage = () => {
   const [useAiEnhanced, setUseAiEnhanced] = useState(true);
 
   // UI state
-  const [loot, setLoot] = useState<LootItemType[] | null>(null);
+  const [result, setResult] = useState<GenerationEntry | null>(null);
+  const loot = result?.loot ?? null;
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isFormCollapsed, setIsFormCollapsed] = useState(false);
+
+  const formRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isFormCollapsed) {
+      formRef.current?.querySelector('button')?.focus({ preventScroll: true });
+      formRef.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [isFormCollapsed]);
 
   // Hooks
   const { history, addEntry, removeEntry, clearHistory } = useLootHistory();
@@ -177,10 +187,11 @@ const LootGeneratorPage: NextPage = () => {
       srdItemCount: entry.srdItemCount,
       randomItemCount: entry.randomItemCount,
       context: entry.context,
-      lootQuality: 'standard', // History doesn't store this, use default
-      includeEffects: true, // History doesn't store this, use default
+      lootQuality: entry.lootQuality ?? 'standard',
+      includeEffects: entry.includeEffects ?? true,
     });
-    setLoot(entry.loot);
+    setResult(entry);
+    if (entry.aiEnabled !== undefined) setUseAiEnhanced(entry.aiEnabled);
     setError(null);
     setIsFormCollapsed(false);
   }, []);
@@ -189,7 +200,7 @@ const LootGeneratorPage: NextPage = () => {
     e.preventDefault();
     setIsGenerating(true);
     setError(null);
-    setLoot(null);
+    setResult(null);
 
     const {
       partyLevel,
@@ -227,27 +238,30 @@ const LootGeneratorPage: NextPage = () => {
         generatedLoot = generateFreeLoot(partyLevel, srdItemCount);
       }
 
-      setLoot(generatedLoot);
-
       // Analytics
       posthog.capture('loot_generated', {
         use_ai_enhanced: aiEnabled,
         party_level: partyLevel,
         srd_item_count: srdItemCount,
-        random_item_count: randomItemCount,
-        has_context: !!context,
+        random_item_count: aiEnabled ? randomItemCount : 0,
+        has_context: aiEnabled && !!context,
         loot_quality: lootQuality,
         is_using_ai_features: isUsingAiFeatures,
         total_items: generatedLoot.length,
       });
 
-      addEntry({
-        partyLevel,
-        srdItemCount,
-        randomItemCount: aiEnabled ? randomItemCount : 0,
-        context: aiEnabled ? context : '',
-        loot: generatedLoot,
-      });
+      setResult(
+        addEntry({
+          aiEnabled,
+          lootQuality,
+          includeEffects,
+          partyLevel,
+          srdItemCount,
+          randomItemCount: aiEnabled ? randomItemCount : 0,
+          context: aiEnabled ? context : '',
+          loot: generatedLoot,
+        }),
+      );
       setIsFormCollapsed(true);
     } catch (err: unknown) {
       const message =
@@ -259,7 +273,7 @@ const LootGeneratorPage: NextPage = () => {
   };
 
   // Collapsed form summary
-  const formSummary = `Level ${formValues.partyLevel} • ${formValues.srdItemCount} Official + ${formValues.randomItemCount} AI Items${formValues.context ? ` • ${formValues.context}` : ''}`;
+  const formSummary = result ? formatLootSummary(result) : '';
 
   return (
     <div className="pb-8">
@@ -290,11 +304,12 @@ const LootGeneratorPage: NextPage = () => {
         </header>
 
         {/* Form Section */}
-        <div className="relative">
+        <div ref={formRef} className="relative scroll-mt-24">
           {loot && !isGenerating && (
             <button
               onClick={() => setIsFormCollapsed(!isFormCollapsed)}
-              className="absolute top-4 right-4 z-10 btn btn-sm btn-circle btn-ghost"
+              aria-expanded={!isFormCollapsed}
+              className="absolute top-2 right-2 z-10 btn btn-sm btn-circle btn-ghost"
               title={isFormCollapsed ? 'Expand form' : 'Collapse form'}
             >
               {isFormCollapsed ? (
@@ -306,6 +321,7 @@ const LootGeneratorPage: NextPage = () => {
           )}
 
           <div
+            inert={isFormCollapsed}
             className={`transition-all duration-300 ${
               isFormCollapsed
                 ? 'max-h-0 overflow-hidden opacity-0'
@@ -334,7 +350,7 @@ const LootGeneratorPage: NextPage = () => {
 
           {isFormCollapsed && loot && (
             <div className="card bg-base-100 shadow-lg">
-              <div className="card-body py-3 px-6">
+              <div className="card-body py-3 pl-4 pr-12 min-h-12 justify-center break-words">
                 <p className="text-sm text-base-content/70">{formSummary}</p>
               </div>
             </div>
@@ -346,7 +362,7 @@ const LootGeneratorPage: NextPage = () => {
           <div className="w-full">
             <LootDisplay
               loot={loot}
-              context={formValues.context}
+              context={result?.context ?? ''}
               isGenerating={isGenerating}
             />
           </div>

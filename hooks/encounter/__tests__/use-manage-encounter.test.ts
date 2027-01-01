@@ -65,6 +65,41 @@ describe('useManageEncounter', () => {
     await expect(second!).resolves.toMatchObject({ success: true });
   });
 
+  it('writes damage only after a slow turn save finishes', async () => {
+    let finish!: () => void;
+    mockFetch.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { result } = renderHook(useManageEncounter);
+
+    await act(async () => {
+      result.current.handleSave(encounter({ currentTurn: 2 }));
+      await jest.advanceTimersByTimeAsync(600);
+      const damage = result.current.handleSave(
+        encounter({
+          currentTurn: 2,
+          initiativeOrder: [
+            {
+              _id: 'e1',
+              name: 'Goblin',
+              currentHP: 0,
+              conditions: [],
+              type: 'enemy',
+            },
+          ],
+        }),
+      );
+      await jest.advanceTimersByTimeAsync(600);
+      expect(savedInputs()).toHaveLength(1);
+      finish();
+      await expect(damage).resolves.toMatchObject({ success: true });
+    });
+    expect(savedInputs()[1].initiativeOrder[0].currentHP).toBe(0);
+    expect(result.current.isSaving).toBe(false);
+  });
+
   it('saves an explicit action at once, replacing a queued autosave', async () => {
     const { result } = renderHook(() => useManageEncounter());
 

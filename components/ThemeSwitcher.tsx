@@ -9,8 +9,19 @@ const ThemeSwitcher: React.FC = () => {
   const closeDropdown = useCallback(() => setIsOpen(false), []);
   useClickOutside(dropdownRef, closeDropdown, { enabled: isOpen });
 
+  const dismiss = () => {
+    closeDropdown();
+    dropdownRef.current?.querySelector('button')?.focus();
+  };
+
   return (
-    <div className="dropdown dropdown-end relative" ref={dropdownRef}>
+    <div
+      className="dropdown dropdown-end relative"
+      ref={dropdownRef}
+      onKeyDown={(e) => {
+        if (isOpen && e.key === 'Escape') dismiss();
+      }}
+    >
       <button
         className="btn btn-ghost btn-circle"
         onClick={() => setIsOpen(!isOpen)}
@@ -33,8 +44,11 @@ const ThemeSwitcher: React.FC = () => {
         </svg>
       </button>
       {isOpen && (
-        <div className="mt-0 dropdown-content shadow-2xl bg-base-100 rounded-box w-max p-2 z-50 pop-in origin-top-right text-base-content border border-base-300">
-          <ThemeChoiceButtons joinClassName="join-vertical md:join-horizontal" />
+        <div className="mt-0 dropdown-content shadow-2xl bg-base-100 rounded-box w-max max-h-[calc(100dvh-9rem)] overflow-y-auto p-2 z-50 pop-in origin-top-right text-base-content border border-base-300">
+          <ThemeChoiceButtons
+            onSelect={dismiss}
+            joinClassName="join-vertical md:join-horizontal"
+          />
         </div>
       )}
     </div>

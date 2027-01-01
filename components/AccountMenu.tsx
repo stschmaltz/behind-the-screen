@@ -20,9 +20,10 @@ export default function AccountMenu({
 }: AccountMenuProps) {
   if (!currentUser) {
     return (
-      <Link href="/api/auth/login" className="btn btn-ghost btn-sm md:btn-md">
-        Log In / Sign Up
-      </Link>
+      // eslint-disable-next-line @next/next/no-html-link-for-pages -- Auth0 redirects require document navigation without prefetch.
+      <a href="/api/auth/login" className="btn btn-ghost btn-sm lg:btn-md">
+        Log In<span className="hidden lg:inline"> / Sign Up</span>
+      </a>
     );
   }
 
@@ -61,12 +62,13 @@ export default function AccountMenu({
             </Link>
           </li>
           <li>
-            <Link
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Prefetching this API endpoint would log the user out. */}
+            <a
               href="/api/auth/logout"
               onClick={() => setIsAccountMenuOpen(false)}
             >
               Logout
-            </Link>
+            </a>
           </li>
         </ul>
       )}

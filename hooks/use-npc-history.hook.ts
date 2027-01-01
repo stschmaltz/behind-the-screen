@@ -22,8 +22,8 @@ export function useNpcHistory() {
     entry: Omit<NpcGenerationEntry, 'timestamp'>,
   ): NpcGenerationEntry {
     const newEntry: NpcGenerationEntry = { ...entry, timestamp: Date.now() };
-    const updated = [newEntry, ...history].slice(0, 10);
-    setHistory(updated);
+    setHistory((prev) => [newEntry, ...prev].slice(0, 10));
+
     return newEntry;
   }
 

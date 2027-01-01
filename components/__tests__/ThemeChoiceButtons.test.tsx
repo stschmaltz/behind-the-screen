@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeChoiceButtons } from '../ThemeChoiceButtons';
 import { ThemeProvider } from '../../context/ThemeContext';
+import { asyncFetch } from '../../data/graphql/graphql-fetcher';
 import { FANTASY_THEMES } from '../../lib/themes';
 
 jest.mock('posthog-js', () => ({
@@ -55,6 +56,7 @@ describe('ThemeChoiceButtons', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Dungeon' }));
 
+    expect(asyncFetch).not.toHaveBeenCalled();
     expect(document.documentElement).toHaveAttribute('data-theme', 'dungeon');
     expect(
       screen

@@ -4,6 +4,7 @@ const withPWA = require('next-pwa')({
   register: false,
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
+  buildExcludes: [/dynamic-css-manifest\.json$/],
   publicExcludes: [
     '!**/*.exe',
     '!**/*.wav',
@@ -40,6 +41,9 @@ const securityHeaders = [
 
 module.exports = withPWA({
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  env: {
+    NEXT_PUBLIC_ENABLE_VERCEL_INSIGHTS: process.env.VERCEL === '1' ? '1' : '0',
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
@@ -124,6 +128,11 @@ module.exports = withPWA({
         aggregateTimeout: 200,
       };
     }
+
+    config.module.rules.push({
+      test: /privacy-policy\.html$/,
+      type: 'asset/source',
+    });
 
     config.module.rules.push({
       test: /\.svg$/,

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useRouter } from 'next/router';
 import { NextPage } from 'next';
 import Head from 'next/head';
 import posthog from 'posthog-js';
@@ -7,7 +6,6 @@ import { useCurrentUserContext } from '../context/UserContext';
 import { ThemeChoiceButtons } from '../components/ThemeChoiceButtons';
 
 const AccountSettingsPage: NextPage = () => {
-  const router = useRouter();
   const { currentUser } = useCurrentUserContext();
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmValue, setConfirmValue] = useState('');
@@ -59,7 +57,7 @@ const AccountSettingsPage: NextPage = () => {
 
       setTimeout(() => {
         posthog.reset(); // Reset PostHog before logout
-        router.push('/api/auth/logout');
+        window.location.assign('/api/auth/logout');
       }, 2000);
     } catch (err) {
       setError(

@@ -37,9 +37,9 @@ const LoginRequiredPage: NextPage = () => {
           </p>
 
           <div className="flex flex-col w-full gap-3">
-            <Link href={loginUrl} className="btn btn-primary w-full">
+            <a href={loginUrl} className="btn btn-primary w-full">
               Log In / Sign up
-            </Link>
+            </a>
 
             <Link href="/demo" className="btn btn-outline w-full">
               Try the demo first

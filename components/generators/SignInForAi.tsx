@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { SparklesIcon } from '@heroicons/react/24/outline';
 
 interface SignInForAiProps {
@@ -31,12 +30,12 @@ export const SignInForAi = ({
           Sign in for AI-enhanced results tailored to your prompts.
         </span>
       </p>
-      <Link
+      <a
         href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}
         className="btn btn-primary btn-sm"
       >
         Sign in free
-      </Link>
+      </a>
     </div>
   );
 };

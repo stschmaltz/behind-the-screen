@@ -1,7 +1,9 @@
 import React from 'react';
+import { CheckboxField } from './CheckboxField';
+import { RandomizeButton } from './RandomizeButton';
 import { Button } from '../ui/Button';
 import { Combobox } from '../ui/Combobox';
-import { DiceIcon, ErrorIcon, UserIcon } from '../icons';
+import { ErrorIcon, UserIcon } from '../icons';
 import {
   GENDER_OPTIONS,
   OCCUPATION_OPTIONS,
@@ -46,55 +48,6 @@ interface NpcGeneratorFormProps {
 // ============================================================================
 // Sub-components
 // ============================================================================
-
-interface RandomizeButtonProps {
-  onClick: () => void;
-  disabled: boolean;
-  title: string;
-}
-
-const RandomizeButton: React.FC<RandomizeButtonProps> = ({
-  onClick,
-  disabled,
-  title,
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="btn btn-sm btn-square btn-outline"
-    title={title}
-  >
-    <DiceIcon className="w-4 h-4" />
-  </button>
-);
-
-interface CheckboxFieldProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  disabled: boolean;
-  label: string;
-}
-
-const CheckboxField: React.FC<CheckboxFieldProps> = ({
-  checked,
-  onChange,
-  disabled,
-  label,
-}) => (
-  <div className="form-control">
-    <label className="label cursor-pointer justify-start gap-3 py-1">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="checkbox checkbox-sm checkbox-primary"
-        disabled={disabled}
-      />
-      <span className="label-text text-sm">{label}</span>
-    </label>
-  </div>
-);
 
 interface AiModeToggleProps {
   aiMode: AiModeConfig;
@@ -235,7 +188,7 @@ const NpcGeneratorForm: React.FC<NpcGeneratorFormProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Race Field */}
               <div className="flex gap-2 items-end">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <Combobox
                     options={RACE_OPTIONS}
                     value={values.race}
@@ -254,7 +207,7 @@ const NpcGeneratorForm: React.FC<NpcGeneratorFormProps> = ({
               </div>
               {/* Gender Field */}
               <div className="flex gap-2 items-end">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <Combobox
                     options={GENDER_OPTIONS}
                     value={values.gender}
@@ -275,7 +228,7 @@ const NpcGeneratorForm: React.FC<NpcGeneratorFormProps> = ({
 
             {/* Occupation Field */}
             <div className="flex gap-2 items-end">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <Combobox
                   options={OCCUPATION_OPTIONS}
                   value={values.occupation}
@@ -294,25 +247,26 @@ const NpcGeneratorForm: React.FC<NpcGeneratorFormProps> = ({
             </div>
 
             {/* Context Field */}
-            <div className="flex gap-2 items-end">
-              <div className="flex-1">
-                <Combobox
-                  options={SETTING_OPTIONS}
-                  value={values.context}
-                  onChange={(val) => onChange({ context: val })}
-                  placeholder="Type or select a setting..."
-                  label="Setting/Context (Optional)"
+            {aiMode.enabled && (
+              <div className="flex gap-2 items-end">
+                <div className="flex-1 min-w-0">
+                  <Combobox
+                    options={SETTING_OPTIONS}
+                    value={values.context}
+                    onChange={(val) => onChange({ context: val })}
+                    placeholder="Type or select a setting..."
+                    label="Setting (Optional)"
+                    disabled={isLoading}
+                    size="sm"
+                  />
+                </div>
+                <RandomizeButton
+                  onClick={() => randomize('context', SETTING_OPTIONS)}
                   disabled={isLoading}
-                  size="sm"
+                  title="Randomize Setting"
                 />
               </div>
-              <RandomizeButton
-                onClick={() => randomize('context', SETTING_OPTIONS)}
-                disabled={isLoading}
-                title="Randomize Setting"
-              />
-            </div>
-
+            )}
             {/* Optional Fields */}
             <CheckboxField
               checked={values.includeSecret}
@@ -355,7 +309,10 @@ const NpcGeneratorForm: React.FC<NpcGeneratorFormProps> = ({
         </form>
 
         {error && (
-          <div className="mt-3 alert alert-error shadow-lg text-sm">
+          <div
+            role="alert"
+            className="mt-3 alert alert-error shadow-lg text-sm"
+          >
             <div>
               <ErrorIcon className="stroke-current flex-shrink-0 h-6 w-6" />
               <span>Error: {error}</span>
