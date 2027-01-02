@@ -12,7 +12,11 @@ const id = () =>
     .slice(0, 24);
 
 export const ROSTER = [
-  { name: 'Alpha Boss', initiative: 20 },
+  {
+    name: 'Alpha Boss',
+    initiative: 20,
+    traits: '<p>Spellcasting</p><p>1st level: Magic Missile</p>',
+  },
   { name: 'Bravo Goblin', initiative: 18 },
   { name: 'Charlie Goblin', initiative: 16 },
   { name: 'Delta Wolf', initiative: 14 },
@@ -28,7 +32,7 @@ interface Fixtures {
   api: Api;
   seed: Seed;
   createEncounter: (options?: {
-    status?: 'inactive' | 'active';
+    status?: 'inactive' | 'active' | 'completed';
     name?: string;
   }) => Promise<{ id: string; name: string }>;
 }
@@ -52,6 +56,7 @@ export const test = base.extend<Fixtures>({
           name: c.name,
           maxHP: 10,
           initiative: c.initiative,
+          traits: c.traits,
           type: 'enemy' as const,
         })),
         {

@@ -18,6 +18,7 @@
     "sync-auth0-logins": "npx tsx --env-file=.env.local scripts/sync-auth0-login-data.ts",
     "sync-auth0-logins:dry-run": "npx tsx --env-file=.env.local scripts/sync-auth0-login-data.ts --dry-run",
     "test:e2e": "playwright test",
+    "smoke:encounter": "node scripts/smoke-encounter-route.mjs",
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {

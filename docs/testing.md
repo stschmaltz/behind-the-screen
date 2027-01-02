@@ -63,9 +63,21 @@ npx playwright show-report
 
 First time only: `npx playwright install chromium`.
 
+### Release checks
+
+Use the [release checklist](../.agents/skills/encounter-release-qa/SKILL.md).
+With a disposable MongoDB and test credentials configured, run `npm run build`
+then set `E2E_PRODUCTION=1` for `npm run test:e2e`. This launches local
+`next start` from the existing `.next` output. Leave `E2E_BASE_URL` and
+`E2E_ALLOW_ANY_DB` unset. Never run the write suite on a deployment.
+
+Run `npm run smoke:encounter -- https://www.encountermanager.com` after promotion.
+It checks the server page and Next data for a synthetic ID without signing in.
+It cannot verify the authenticated roster.
+
 ### How it works
 
-- **Its own server.** The suite starts `next dev` on port 3100 with a separate
+- **Its own server.** By default the suite starts `next dev` on port 3100 with a separate
   build folder (`.next-e2e`), so it does not interfere with a dev server you
   already have open on port 3000. It never reuses a server that is already
   running. To point it at an external server, set `E2E_BASE_URL` together with

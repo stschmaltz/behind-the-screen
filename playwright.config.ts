@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { BASE_URL, E2E_PORT, STORAGE_STATE } from './e2e/support/env';
 
+const production = process.env.E2E_PRODUCTION === '1';
+
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
@@ -19,16 +21,19 @@ export default defineConfig({
     navigationTimeout: 90_000,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // The suite always starts its own dev server with its own build folder. It
-  // never reuses one that is already running, because the database safety
+  // Never reuse a running server, because the database safety
   // check in e2e/support/env.ts only holds for a server launched from this
   // environment.
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npx next dev -p ${E2E_PORT}`,
+        command: production
+          ? `node node_modules/next/dist/bin/next start -p ${E2E_PORT}`
+          : `npx next dev -p ${E2E_PORT}`,
         url: BASE_URL,
-        env: { NEXT_DIST_DIR: '.next-e2e' },
+        env: production
+          ? { NEXT_DIST_DIR: '.next', NODE_ENV: 'production' }
+          : { NEXT_DIST_DIR: '.next-e2e' },
         reuseExistingServer: false,
         timeout: 180_000,
       },

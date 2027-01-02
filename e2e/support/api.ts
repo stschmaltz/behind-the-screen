@@ -7,12 +7,13 @@ export interface SeedCharacter {
   name: string;
   maxHP: number;
   initiative?: number;
+  traits?: string;
   type: 'enemy' | 'player';
 }
 
 export interface SeedEncounterInput {
   name: string;
-  status: 'inactive' | 'active';
+  status: 'inactive' | 'active' | 'completed';
   campaignId: string;
   adventureId: string;
   characters: SeedCharacter[];
@@ -149,6 +150,7 @@ export class Api {
             maxHP: c.maxHP,
             armorClass: 12,
             challenge: '1/4',
+              traits: c.traits,
           })),
           players: players.map((c) => ({ _id: c._id })),
           initiativeOrder: input.characters.map((c) => ({
