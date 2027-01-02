@@ -37,17 +37,4 @@ const customJestConfig = {
   ],
 };
 
-module.exports = async () => {
-  const config = await createJestConfig(customJestConfig)();
-  const parserModules =
-    'domhandler|domelementtype|htmlparser2|domutils|entities|dom-serializer';
-  config.transformIgnorePatterns = config.transformIgnorePatterns.map(
-    (pattern) =>
-      pattern.replace(
-        '/node_modules/',
-        '/node_modules/(?!(' + parserModules + ')/)',
-      ),
-  );
-
-  return config;
-};
+module.exports = createJestConfig(customJestConfig);

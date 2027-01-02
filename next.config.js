@@ -44,6 +44,18 @@ module.exports = withPWA({
   env: {
     NEXT_PUBLIC_ENABLE_VERCEL_INSIGHTS: process.env.VERCEL === '1' ? '1' : '0',
   },
+  // Keep the spell parser and its ESM dependencies in the server bundle.
+  // Externalizing them breaks CommonJS page loads on Vercel.
+  transpilePackages: [
+    'html-react-parser',
+    'html-dom-parser',
+    'domhandler',
+    'domelementtype',
+    'htmlparser2',
+    'domutils',
+    'entities',
+    'dom-serializer',
+  ],
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
