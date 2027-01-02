@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { EncounterCharacter } from '../../types/encounters';
 import { useSpells } from '../../context/SpellsContext';
 import { useSpellPopover } from '../../hooks/use-spell-popover';
 import SpellPopover from '../spells/SpellPopover';
-import dynamic from 'next/dynamic';
 import { useMonsterReference } from '../../hooks/use-monster-reference';
 import { MonsterReference } from '../../lib/monsterReference';
 

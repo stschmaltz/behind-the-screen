@@ -1,19 +1,68 @@
 import { EncounterPage, expect, test } from './support/fixtures';
 
 test.describe('running an encounter', () => {
-  test('opens from the encounter list', async ({
+  for (const width of [375, 1280]) {
+    for (const status of ['inactive', 'completed'] as const) {
+      test(`opens ${status} from the encounter list and reloads at ${width}`, async ({
+        page,
+        seed,
+        createEncounter,
+      }) => {
+        const encounter = await createEncounter({ status });
+        await page.setViewportSize({ width, height: 850 });
+        const errors: string[] = [];
+        const navigation: number[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        page.on('response', (response) => {
+          const { pathname, origin } = new URL(response.url());
+          if (origin !== new URL(page.url()).origin) return;
+          if (response.status() >= 500)
+            errors.push(`${response.status()} ${pathname}`);
+          if (
+            pathname.startsWith('/_next/data/') &&
+            pathname.endsWith(`/encounters/${encounter.id}.json`)
+          ) {
+            navigation.push(response.status());
+          }
+        });
+
+        await page.goto(`/encounters/?campaignId=${seed.campaignId}`);
+        if (status === 'completed') {
+          await page
+            .locator('#completed-encounters')
+            .getByRole('button', { name: 'Show' })
+            .click();
+        }
+        await page.getByText(encounter.name, { exact: true }).click();
+
+        await expect(page).toHaveURL(new RegExp(`/encounters/${encounter.id}`));
+        const start = page.getByRole('button', { name: 'Start Encounter' });
+        await expect(start).toBeVisible();
+        expect(navigation).toContain(200);
+        expect((await page.reload())?.status()).toBe(200);
+        await expect(start).toBeVisible();
+        await expect(
+          page.getByText('Alpha Boss', { exact: true }).first(),
+        ).toBeVisible();
+        expect(errors).toEqual([]);
+      });
+    }
+  }
+
+  test('loads spell traits and opens a spell from a saved monster', async ({
     page,
-    seed,
     createEncounter,
   }) => {
     const encounter = await createEncounter({ status: 'inactive' });
-
-    await page.goto(`/encounters/?campaignId=${seed.campaignId}`);
-    await page.getByText(encounter.name, { exact: true }).click();
-
-    await expect(page).toHaveURL(new RegExp(`/encounters/${encounter.id}`));
+    await new EncounterPage(page).open(encounter.id);
+    await page
+      .getByRole('row')
+      .filter({ hasText: 'Alpha Boss' })
+      .getByRole('button', { name: 'View Stats' })
+      .click();
+    await page.getByText('Magic Missile', { exact: true }).click();
     await expect(
-      page.getByRole('button', { name: 'Start Encounter' }),
+      page.getByRole('heading', { name: 'Magic Missile' }),
     ).toBeVisible();
   });
 

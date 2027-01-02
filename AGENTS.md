@@ -11,6 +11,8 @@ Encounter Manager (repo name `behind-the-screen`, live at https://encountermanag
 
 ## Commands
 
+For every release, dependency upgrade or incident, follow [Encounter release QA](.agents/skills/encounter-release-qa/SKILL.md). Verify signed-in saved encounters on the optimized build before merge and check both production route responses after deployment.
+
 | Task                | Command                                    | Notes                                                                 |
 | ------------------- | ------------------------------------------ | --------------------------------------------------------------------- |
 | Dev server          | `npm run dev`                              | http://localhost:3000. Needs `.env.local` (copy `.env.base`).         |
