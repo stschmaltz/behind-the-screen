@@ -54,12 +54,14 @@ test.describe('running an encounter', () => {
     createEncounter,
   }) => {
     const encounter = await createEncounter({ status: 'inactive' });
+    const spells = page.waitForResponse('**/api/spells');
     await new EncounterPage(page).open(encounter.id);
     await page
       .getByRole('row')
       .filter({ hasText: 'Alpha Boss' })
       .getByRole('button', { name: 'View Stats' })
       .click();
+    expect((await spells).status()).toBe(200);
     await page.getByText('Magic Missile', { exact: true }).click();
     await expect(
       page.getByRole('heading', { name: 'Magic Missile' }),

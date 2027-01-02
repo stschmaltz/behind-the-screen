@@ -56,6 +56,7 @@ export const test = base.extend<Fixtures>({
           name: c.name,
           maxHP: 10,
           initiative: c.initiative,
+          traits: c.traits,
           type: 'enemy' as const,
         })),
         {
