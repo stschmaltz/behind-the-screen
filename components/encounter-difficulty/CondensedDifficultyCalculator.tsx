@@ -81,10 +81,10 @@ const CondensedDifficultyCalculator: React.FC<
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <div className="flex items-center gap-2 font-medium">
+      <div className="flex flex-wrap items-center gap-2 font-medium">
         <span>Difficulty:</span>
         <div
-          className="tooltip tooltip-right"
+          className="tooltip before:max-w-[12rem] sm:before:max-w-xs"
           data-tip={tooltipText}
           data-tip-class="max-w-md whitespace-pre-line p-2"
         >

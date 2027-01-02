@@ -1,6 +1,6 @@
 import React from 'react';
 import DiceIcon from '../icons/DiceIcon';
-import { getAbilityModifier, rollInitiative } from '../../lib/random';
+import { needsRoll, rollFor } from '../../lib/initiative';
 import { InitiativeOrderCharacter } from '../../types/encounters';
 import type { Player } from '../../generated/graphql';
 
@@ -24,25 +24,14 @@ const InitiativeRoller: React.FC<InitiativeRollerProps> = ({
   getStatsForCharacter,
 }) => {
   const targets = characters.filter((c) => c.type === type);
-  const withoutInitiative = targets.filter((c) => c.initiative === undefined);
+  const withoutInitiative = targets.filter(needsRoll);
 
   const handleRoll = () => {
     const updated = characters.map((c) => {
-      if (c.type !== type) return c;
-      let modifier = 0;
-      if (type === 'enemy' && getStatsForCharacter) {
-        const stats = getStatsForCharacter(c._id);
-        if (stats && typeof stats.DEX === 'number') {
-          modifier = getAbilityModifier(stats.DEX);
-        }
-      }
-      // Players currently don't use ability modifiers for initiative
-      // This could be enhanced in the future to use DEX modifier from player stats
+      if (c.type !== type || (withoutInitiative.length && !needsRoll(c)))
+        return c;
 
-      return {
-        ...c,
-        initiative: rollInitiative(modifier),
-      };
+      return rollFor(c, getStatsForCharacter?.(c._id)?.DEX);
     });
     onUpdateInitiative(updated);
   };
@@ -53,7 +42,6 @@ const InitiativeRoller: React.FC<InitiativeRollerProps> = ({
     <button
       onClick={handleRoll}
       className={`btn btn-sm btn-ghost flex items-center gap-1 mt-1 ${className}`}
-      title={`Roll initiative for all ${type === 'enemy' ? 'enemies' : 'players'}`}
       disabled={disabled}
     >
       <DiceIcon />

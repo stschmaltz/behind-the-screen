@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom';
+import posthog from 'posthog-js';
+import InitiativeRoller from '../../components/encounter/InitiativeRoller';
 import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -111,7 +113,65 @@ describe('add enemy modal', () => {
   });
 });
 
+it('rolls only missing initiative and respects DEX and a manual zero', async () => {
+  const user = userEvent.setup();
+  const update = jest.fn();
+  const fixed = { ...goblin('a'), initiative: 0 };
+  render(
+    <InitiativeRoller
+      characters={[fixed, { ...goblin('b'), initiative: undefined }]}
+      type="enemy"
+      getStatsForCharacter={() => ({ DEX: 16 })}
+      onUpdateInitiative={update}
+    />,
+  );
+  await user.click(screen.getByRole('button', { name: /Auto-roll enemy/ }));
+  const [first, other] = update.mock.calls[0][0];
+  expect(first).toBe(fixed);
+  expect(other.initiative).toBeGreaterThanOrEqual(4);
+  expect(other.initiative).toBeLessThanOrEqual(23);
+});
 describe('add players modal', () => {
+  it('adds a player to an empty party without sending names to analytics', async () => {
+    const user = userEvent.setup();
+    const add = jest.fn();
+    render(
+      <AddPlayersModal
+        encounterId="fight"
+        players={[]}
+        selectedCampaignId="c"
+        onAddPlayers={add}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Add Players' }));
+    expect(posthog.capture).toHaveBeenCalledWith('encounter_players_opened', {
+      encounter_id: 'fight',
+      available_count: 0,
+      during_combat: false,
+    });
+    const dialog = within(document.getElementById('add-players-modal')!);
+    const submit = dialog.getByRole('button', {
+      name: 'Add Players',
+      hidden: true,
+    });
+    await user.type(dialog.getByLabelText('Player name'), '  ');
+    expect(submit).toBeDisabled();
+    await user.type(dialog.getByLabelText('Player name'), 'Mira');
+    await user.click(submit);
+    expect(add).toHaveBeenCalledWith([
+      expect.objectContaining({
+        player: expect.objectContaining({ name: 'Mira', maxHP: 10 }),
+        encounterOnly: true,
+        initiative: '',
+      }),
+    ]);
+    expect(posthog.capture).toHaveBeenCalledWith('encounter_players_added', {
+      encounter_id: 'fight',
+      campaign_count: 0,
+      quick_count: 1,
+      during_combat: false,
+    });
+  });
   it('accepts an initiative of 0 during combat', async () => {
     const user = userEvent.setup();
     const onAddPlayers = jest.fn();
@@ -154,6 +214,39 @@ describe('encounter confirmations', () => {
     createdAt: new Date('2024-01-01'),
   } as unknown as Encounter;
 
+  it('tracks failed starts and allows retry without losing setup', async () => {
+    const user = userEvent.setup();
+    const save = jest
+      .fn()
+      .mockResolvedValueOnce({ success: false })
+      .mockResolvedValue({ success: true });
+    render(
+      <EncounterProvider
+        initialEncounter={{
+          ...encounter,
+          status: 'inactive',
+          initiativeOrder: [{ ...goblin('a1'), initiative: undefined }],
+        }}
+        storage={{ save, remove: jest.fn(), updateDescription: jest.fn() }}
+      >
+        <EncounterContent players={[]} />
+      </EncounterProvider>,
+    );
+    const start = screen.getByRole('button', { name: /Roll missing/ });
+    await user.click(start);
+    expect(posthog.capture).toHaveBeenCalledWith('encounter_start_failed', {
+      encounter_id: encounter._id,
+      missing_count: 1,
+    });
+    await user.click(start);
+    expect(posthog.capture).toHaveBeenCalledWith(
+      'encounter_started',
+      expect.objectContaining({ auto_rolled_count: 1 }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Next Turn' }),
+    ).toBeVisible();
+  });
   const renderContent = (isDemo = true) => {
     const save = jest.fn().mockResolvedValue({ success: true });
     const remove = jest.fn().mockResolvedValue(true);

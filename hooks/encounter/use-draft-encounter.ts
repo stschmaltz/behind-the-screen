@@ -89,14 +89,15 @@ export const useEncounterDraft = (
   ) => {
     markEdited();
     setDraftEncounter((prev) => {
-      const newPlayers = selectedPlayers
-        .map((sp) => sp.player)
-        .filter(
-          (selectedPlayer) =>
-            !prev.players.some((p) => p._id === selectedPlayer._id),
-        );
-
-      if (newPlayers.length === 0) {
+      const additions = selectedPlayers.filter(
+        ({ player }) =>
+          !prev.players.some((p) => p._id === player._id) &&
+          !prev.initiativeOrder.some((p) => p._id === player._id),
+      );
+      const newPlayers = additions
+        .filter((p) => !p.encounterOnly)
+        .map((p) => p.player);
+      if (additions.length === 0) {
         return prev;
       }
 
@@ -105,7 +106,7 @@ export const useEncounterDraft = (
         players: [...prev.players, ...newPlayers.map((p) => ({ _id: p._id }))],
         initiativeOrder: [
           ...prev.initiativeOrder,
-          ...selectedPlayers.map(({ player, initiative }) => ({
+          ...additions.map(({ player, initiative }) => ({
             _id: player._id,
             name: player.name,
             armorClass: player.armorClass ?? undefined,
@@ -114,7 +115,7 @@ export const useEncounterDraft = (
             tempHP: 0,
             conditions: [],
             type: 'player' as const,
-            initiative: initiative ? Number(initiative) : undefined,
+            initiative: initiative === '' ? undefined : initiative,
           })),
         ],
       };

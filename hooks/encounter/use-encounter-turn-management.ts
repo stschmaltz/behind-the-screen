@@ -5,7 +5,7 @@ import {
   EncounterCharacter,
 } from '../../types/encounters';
 import { PlayerWithInitiative } from '../../types/player';
-import type { Player } from '../../generated/graphql';
+
 import {
   getTurnIndex,
   getTurnOrder,
@@ -78,9 +78,12 @@ export const useEncounterTurnManagement = (
     const newTurn = isLastTurn ? 1 : currentTurnNumber + 1;
     const newRound = isLastTurn ? currentRoundNumber + 1 : currentRoundNumber;
 
-    // Track turn advanced event
+    const elapsed = Date.now() - new Date(encounter.createdAt).getTime();
     posthog.capture('turn_advanced', {
       encounter_id: encounter._id,
+      ...(elapsed >= 0
+        ? { seconds_since_creation: Math.floor(elapsed / 1000) }
+        : {}),
       current_round: currentRoundNumber,
       new_round: newRound,
       is_new_round: isLastTurn,
@@ -151,7 +154,7 @@ export const useEncounterTurnManagement = (
   };
 
   const toInitiativeOrderPlayer = (
-    player: Player,
+    player: PlayerWithInitiative['player'],
     initiative: number,
   ): InitiativeOrderCharacter => ({
     _id: player._id,
@@ -176,7 +179,9 @@ export const useEncounterTurnManagement = (
     saveWithRoster({
       players: [
         ...encounter.players,
-        ...selectedPlayers.map(({ player }) => ({ _id: player._id })),
+        ...selectedPlayers
+          .filter((p) => !p.encounterOnly)
+          .map(({ player }) => ({ _id: player._id })),
       ],
       initiativeOrder: [
         ...encounter.initiativeOrder,

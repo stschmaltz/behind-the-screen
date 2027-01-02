@@ -15,6 +15,7 @@ const customJestConfig = {
   ],
   modulePathIgnorePatterns: ['<rootDir>/.claude/'],
   moduleNameMapper: {
+    '^bson$': require.resolve('bson'),
     '^@/components/(.*)$': '<rootDir>/components/$1',
     '^@/pages/(.*)$': '<rootDir>/pages/$1',
     '^@/lib/(.*)$': '<rootDir>/lib/$1',
@@ -36,20 +37,17 @@ const customJestConfig = {
   ],
 };
 
-const loadConfig = createJestConfig(customJestConfig);
-
 module.exports = async () => {
-  const config = await loadConfig();
-  const esmPackages =
-    'bson|domutils|dom-serializer|domelementtype|domhandler|entities';
-
-  return {
-    ...config,
-    transformIgnorePatterns: [
-      `/node_modules/(?!(${esmPackages})/)`,
-      ...config.transformIgnorePatterns.filter(
-        (pattern) => !pattern.startsWith('/node_modules/'),
+  const config = await createJestConfig(customJestConfig)();
+  const parserModules =
+    'domhandler|domelementtype|htmlparser2|domutils|entities|dom-serializer';
+  config.transformIgnorePatterns = config.transformIgnorePatterns.map(
+    (pattern) =>
+      pattern.replace(
+        '/node_modules/',
+        '/node_modules/(?!(' + parserModules + ')/)',
       ),
-    ],
-  };
+  );
+
+  return config;
 };

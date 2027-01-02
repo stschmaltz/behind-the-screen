@@ -165,7 +165,7 @@ describe('active encounter', () => {
     it('advances through the order and starts a new round after the last turn', async () => {
       const user = userEvent.setup();
       renderEncounter();
-      const next = screen.getByRole('button', { name: 'Next' });
+      const next = screen.getByRole('button', { name: 'Next Turn' });
 
       await user.click(next);
       expect(currentTurnName()).toBe('Fighter');
@@ -196,7 +196,7 @@ describe('active encounter', () => {
       const user = userEvent.setup();
       renderEncounter();
 
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(screen.getByRole('button', { name: 'Next Turn' }));
 
       expect(showDaisyToast).toHaveBeenCalledWith(
         'success',
@@ -208,7 +208,7 @@ describe('active encounter', () => {
     it('reuses one toast for turn changes so they do not stack', async () => {
       const user = userEvent.setup();
       renderEncounter();
-      const next = screen.getByRole('button', { name: 'Next' });
+      const next = screen.getByRole('button', { name: 'Next Turn' });
 
       await user.click(next);
       await user.click(next);
@@ -230,7 +230,7 @@ describe('active encounter', () => {
 
       expect(currentTurnName()).toBe('Goblin');
 
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(screen.getByRole('button', { name: 'Next Turn' }));
 
       expect(currentTurnName()).toBe('Fighter');
       expect(screen.getByText('Turn 2')).toBeInTheDocument();
@@ -316,7 +316,7 @@ describe('active encounter', () => {
       expect(screen.getByText('Round 2')).toBeInTheDocument();
       expect(screen.getByText('Turn 1')).toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(screen.getByRole('button', { name: 'Next Turn' }));
       expect(currentTurnName()).toBe('Fighter');
       expect(screen.getByText('Turn 2')).toBeInTheDocument();
     });
@@ -476,7 +476,7 @@ describe('active encounter', () => {
       const user = userEvent.setup();
       renderEncounter();
 
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(screen.getByRole('button', { name: 'Next Turn' }));
 
       await waitFor(() =>
         expect(showDaisyToast).toHaveBeenCalledWith(

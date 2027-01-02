@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ActiveEncounterCharacterRow from './ActiveEncounterCharacterRow';
 import DeadCharacterRow from './DeadCharacterRow';
+import { useLocalStorage } from '../../../../hooks/use-local-storage.hook';
 import { Button } from '../../../../components/ui/Button';
 import type { Player } from '../../../../generated/graphql';
 import { useEncounterContext } from '../../../../context/EncounterContext';
@@ -83,6 +84,8 @@ const ActiveEncounterTableContent: React.FC<
     sortedCharacters.findIndex((c) => c._id === currentCharacter._id) + 1,
   );
 
+  const [hideHint, setHideHint] = useLocalStorage('hide-turn-hint', false);
+  const upcoming = sortedCharacters[currentTurnNumber] ?? sortedCharacters[0];
   const currentCharacterId = currentCharacter?._id;
 
   useEffect(() => {
@@ -175,11 +178,35 @@ const ActiveEncounterTableContent: React.FC<
               />
               <Button
                 variant="primary"
-                label="Next"
+                label="Next Turn"
+                disabled={!upcoming}
                 className="btn-sm w-full flex-1"
-                onClick={handleNextTurn}
+                onClick={() => {
+                  handleNextTurn();
+                  setHideHint(true);
+                }}
               />
             </div>
+            {upcoming && (
+              <p className="text-sm truncate max-w-full">
+                Up next <strong>{upcoming.name}</strong>
+              </p>
+            )}
+            {!hideHint &&
+              upcoming &&
+              currentTurnNumber === 1 &&
+              (encounter.currentRound ?? 1) <= 1 && (
+                <div className="flex items-center gap-2 text-sm text-base-content/70">
+                  Use Next Turn when a combatant finishes.
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setHideHint(true)}
+                  >
+                    Got it
+                  </button>
+                </div>
+              )}
           </div>
           <div className="flex flex-row sm:flex-col gap-2 w-full sm:w-1/4 sm:ml-4">
             <div className="w-full flex-1">
@@ -196,6 +223,7 @@ const ActiveEncounterTableContent: React.FC<
             </div>
             <div className="w-full flex-1">
               <AddPlayersModal
+                encounterId={encounter._id}
                 onAddPlayers={(playersWithInitiative) => {
                   handleAddPlayersToActive(playersWithInitiative);
                 }}

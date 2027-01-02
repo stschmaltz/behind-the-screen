@@ -3,11 +3,19 @@ documents:
   - 'pages/**/*.{ts,tsx}'
   - 'components/**/*.{ts,tsx}'
   - 'data/graphql/snippets/**/*.ts'
+config:
+  avoidOptionals: true
+  skipTypename: false
+  scalars:
+    Date: string | Date
 generates:
-  generated/graphql.ts:
+  generated/schema.ts:
     plugins:
       - typescript
+  generated/graphql.ts:
+    plugins:
+      - add:
+          content: "export * from './schema';"
       - typescript-operations
     config:
-      avoidOptionals: true
-      skipTypename: false
+      importSchemaTypesFrom: './generated/schema.ts'

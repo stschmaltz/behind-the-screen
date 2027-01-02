@@ -80,6 +80,9 @@ const NewEncounterPage: NextPage = () => {
   useUnsavedChangesWarning(hasUnsavedChanges);
 
   useEffect(() => {
+    // A deep link can specify a different campaign than the saved preference.
+    // Wait for its query before showing an editable adventure for either one.
+    if (!router.isReady) return;
     const queryCampaignId = router.query.campaignId as string | undefined;
     const queryAdventureId = router.query.adventureId as string | undefined;
 
@@ -94,7 +97,7 @@ const NewEncounterPage: NextPage = () => {
     }
 
     if (queryAdventureId) setAdventureId(queryAdventureId);
-  }, [router.query, activeCampaignId]);
+  }, [router.isReady, router.query, activeCampaignId]);
 
   const hasCampaigns = !campaignsLoading && campaigns.length > 0;
   const isFirstCampaign =
@@ -107,9 +110,8 @@ const NewEncounterPage: NextPage = () => {
     refresh: refreshAdventures,
   } = getAllAdventures({ campaignId: targetCampaignId });
   const campaignHasAdventures = adventures.length > 0 || !!adventuresError;
-  const selectorCampaignId = campaignId ?? activeCampaignId;
   const { adventureIds: recentAdventureIds, ready: recentAdventuresReady } =
-    useRecentAdventureIds(isFirstCampaign ? undefined : selectorCampaignId);
+    useRecentAdventureIds(targetCampaignId);
   const isChoosingDefaultAdventure =
     !adventureId &&
     !recentAdventuresReady &&
@@ -133,7 +135,9 @@ const NewEncounterPage: NextPage = () => {
       name: newEncounter.name,
       description: newEncounter.description,
       notes: newEncounter.notes || [],
-      enemies: newEncounter.enemies,
+      enemies: newEncounter.enemies.map((enemy) =>
+        enemy.maxHP > 0 ? enemy : { ...enemy, maxHP: 7 },
+      ),
       status: newEncounter.status,
     };
 
@@ -206,7 +210,7 @@ const NewEncounterPage: NextPage = () => {
       adventureId: home.adventureId,
     };
 
-    const { success, errors } = await handleSave(encounterInput, {
+    const { success, errors, savedId } = await handleSave(encounterInput, {
       requireAdventure: true,
     });
     if (success) {
@@ -217,7 +221,7 @@ const NewEncounterPage: NextPage = () => {
 
       // Track encounter created event
       posthog.capture('encounter_created', {
-        encounter_name: newEncounter.name,
+        encounter_id: savedId,
         enemy_count: newEncounter.enemies.length,
         has_description: !!newEncounter.description,
         campaign_id: home.campaignId,
@@ -319,7 +323,7 @@ const NewEncounterPage: NextPage = () => {
               />
               <AdventureSelector
                 selectedAdventureId={adventureId}
-                selectedCampaignId={selectorCampaignId ?? ''}
+                selectedCampaignId={campaignId ?? ''}
                 onAdventureChange={handleAdventureChange}
                 onPendingNameChange={setPendingAdventureName}
                 onCreatingChange={setIsCreatingAdventure}

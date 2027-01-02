@@ -251,6 +251,21 @@ describe('useEncounterDraft', () => {
       expect(hasUnsavedChanges).toHaveBeenCalledWith(true);
     });
 
+    it('keeps temporary players in initiative only and preserves zero', () => {
+      const encounter = createMockEncounter();
+      const { result } = renderHook(() =>
+        useEncounterDraft(encounter, mockPlayers),
+      );
+      act(() =>
+        result.current.handleAddPlayers([
+          { player: mockPlayers[0], initiative: 0, encounterOnly: true },
+        ]),
+      );
+      expect(result.current.draftEncounter.players).toEqual([]);
+      expect(result.current.draftEncounter.initiativeOrder[0].initiative).toBe(
+        0,
+      );
+    });
     it('should not add duplicate players', () => {
       const encounter = createMockEncounter({
         players: [{ _id: 'player-1' }],
