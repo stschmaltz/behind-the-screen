@@ -4,9 +4,16 @@ import { EncounterCharacter } from '../../types/encounters';
 import { useSpells } from '../../context/SpellsContext';
 import { useSpellPopover } from '../../hooks/use-spell-popover';
 import SpellPopover from '../spells/SpellPopover';
-import SpellTraitsWithPopovers from '../spells/SpellTraitsWithPopovers';
+import dynamic from 'next/dynamic';
 import { useMonsterReference } from '../../hooks/use-monster-reference';
 import { MonsterReference } from '../../lib/monsterReference';
+
+// The parser depends on ESM-only packages. Load it only in the browser
+// when a monster's spell traits are displayed.
+const SpellTraitsWithPopovers = dynamic(
+  () => import('../spells/SpellTraitsWithPopovers'),
+  { ssr: false },
+);
 
 interface Props {
   monster: EncounterCharacter;
