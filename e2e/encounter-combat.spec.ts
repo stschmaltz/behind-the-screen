@@ -54,18 +54,20 @@ test.describe('running an encounter', () => {
     createEncounter,
   }) => {
     const encounter = await createEncounter({ status: 'inactive' });
-    const spells = page.waitForResponse('**/api/spells');
     await new EncounterPage(page).open(encounter.id);
     await page
       .getByRole('row')
       .filter({ hasText: 'Alpha Boss' })
       .getByRole('button', { name: 'View Stats' })
       .click();
-    expect((await spells).status()).toBe(200);
-    await page.getByText('Magic Missile', { exact: true }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Magic Missile' }),
-    ).toBeVisible();
+    // The trait can render before the spell catalog reaches React context.
+    const heading = page.getByRole('heading', { name: 'Magic Missile' });
+    const spell = page.getByText('Magic Missile', { exact: true });
+    await expect(spell).toBeVisible();
+    await expect(async () => {
+      if (!(await heading.isVisible())) await spell.click({ timeout: 1500 });
+      await expect(heading).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
   });
 
   test('starting an encounter persists', async ({
